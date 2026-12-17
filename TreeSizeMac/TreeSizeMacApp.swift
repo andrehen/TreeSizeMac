@@ -10,8 +10,9 @@ import SwiftUI
 @main
 struct TreeSizeMacApp: App {
     var body: some Scene {
-        WindowGroup {
+        Window("TreeSizeMac", id: "main") {
             ContentView()
         }
+        .defaultSize(width: 920, height: 620)
     }
 }

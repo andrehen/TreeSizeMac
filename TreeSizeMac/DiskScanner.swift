@@ -1,0 +1,136 @@
+import Foundation
+
+nonisolated final class DiskItem: Identifiable, Sendable {
+    let name: String
+    let bytes: Int64
+    let children: [DiskItem]?
+    let shared: Bool
+
+    init(name: String, bytes: Int64, children: [DiskItem]? = nil, shared: Bool = false) {
+        self.name = name
+        self.bytes = bytes
+        self.children = children
+        self.shared = shared
+    }
+}
+
+nonisolated struct ScanProgress: Sendable {
+    var files = 0
+    var folders = 0
+    var bytes: Int64 = 0
+    var skipped = 0
+    var estimates = 0
+}
+
+nonisolated struct ScanResult: Sendable {
+    let root: DiskItem
+    let totals: ScanProgress
+}
+
+nonisolated final class DiskScanner {
+    private struct Folder {
+        let name: String
+        var bytes: Int64 = 0
+        var children: [DiskItem] = []
+
+        mutating func append(_ item: DiskItem) {
+            children.append(item)
+            bytes += item.bytes
+        }
+
+        mutating func finish() throws -> DiskItem {
+            try children.sort {
+                try Task.checkCancellation()
+                return $0.bytes == $1.bytes ? $0.name < $1.name : $0.bytes > $1.bytes
+            }
+            return DiskItem(name: name, bytes: bytes, children: children)
+        }
+    }
+
+    private final class ReadErrors {
+        var count = 0
+        var rootError: Error?
+    }
+
+    static func scan(_ url: URL, progress: (ScanProgress) -> Void) throws -> ScanResult {
+        try Task.checkCancellation()
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+
+        // Ask the directory enumerator to fetch metadata in batches, including package contents.
+        let keys: Set<URLResourceKey> = [
+            .isDirectoryKey, .isSymbolicLinkKey, .totalFileAllocatedSizeKey,
+            .fileAllocatedSizeKey, .fileSizeKey, .linkCountKey
+        ]
+        let errors = ReadErrors()
+        guard let entries = FileManager.default.enumerator(
+            at: url, includingPropertiesForKeys: Array(keys), options: [],
+            errorHandler: { failed, error in
+                if failed.path == url.path { errors.rootError = error }
+                errors.count += 1
+                return !Task.isCancelled
+            }
+        ) else { throw CocoaError(.fileReadUnknown) }
+
+        var stack = [Folder(name: url.lastPathComponent)]
+        var links = Set<AnyHashable>()
+        var totals = ScanProgress()
+        var nextUpdate = ContinuousClock.now
+        // Depth-first enumeration lets us finalize each directory exactly once.
+        while !Task.isCancelled {
+            let done = try autoreleasepool {
+                guard let entry = entries.nextObject() as? URL else { return true }
+                while stack.count > entries.level {
+                    var folder = stack.removeLast()
+                    try stack[stack.count - 1].append(folder.finish())
+                }
+                do {
+                    let values = try entry.resourceValues(forKeys: keys)
+                    if values.isDirectory == true && values.isSymbolicLink != true {
+                        totals.folders += 1
+                        stack.append(Folder(name: entry.lastPathComponent))
+                    } else {
+                        let allocated = values.totalFileAllocatedSize ?? values.fileAllocatedSize
+                        guard let size = allocated ?? values.fileSize else {
+                            errors.count += 1
+                            return false
+                        }
+                        var duplicate = false
+                        if (values.linkCount ?? 1) > 1 {
+                            if let id = try? entry.resourceValues(forKeys: [.fileResourceIdentifierKey])
+                                .fileResourceIdentifier as? AnyHashable {
+                                duplicate = !links.insert(id).inserted
+                            } else {
+                                totals.estimates += 1
+                            }
+                        }
+                        if allocated == nil { totals.estimates += 1 }
+                        let bytes = duplicate ? 0 : Int64(size)
+                        totals.files += 1
+                        totals.bytes += bytes
+                        stack[stack.count - 1].append(
+                            DiskItem(name: entry.lastPathComponent, bytes: bytes, shared: duplicate)
+                        )
+                    }
+                } catch {
+                    entries.skipDescendants()
+                    errors.count += 1
+                }
+                return false
+            }
+            if done { break }
+            if ContinuousClock.now >= nextUpdate {
+                progress(totals)
+                nextUpdate = .now + .milliseconds(150)
+            }
+        }
+        try Task.checkCancellation()
+        if let error = errors.rootError { throw error }
+        totals.skipped = errors.count
+        while stack.count > 1 {
+            var folder = stack.removeLast()
+            try stack[stack.count - 1].append(folder.finish())
+        }
+        return try ScanResult(root: stack[0].finish(), totals: totals)
+    }
+}

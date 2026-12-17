@@ -1,24 +1,169 @@
-//
-//  ContentView.swift
-//  TreeSizeMac
-//
-//  Created by Andre Bandeira on 17/12/26.
-//
-
+import AppKit
 import SwiftUI
 
 struct ContentView: View {
+    @State private var location: URL?
+    @State private var request: UUID?
+    @State private var progress = ScanProgress()
+    @State private var result: ScanResult?
+    @State private var failure: String?
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        VStack(spacing: 0) {
+            if let location {
+                summary(location)
+                Divider()
+            }
+            if request != nil {
+                VStack(spacing: 16) {
+                    ProgressView()
+                    Text("Analisando arquivos…").font(.headline)
+                    Button("Cancelar") { request = nil }
+                        .keyboardShortcut(.cancelAction)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let result {
+                explorer(result)
+            } else if let location {
+                ContentUnavailableView {
+                    Label(failure == nil ? "Análise cancelada" : "Falha na leitura",
+                          systemImage: failure == nil ? "stop.circle" : "exclamationmark.triangle")
+                } description: {
+                    if let failure { Text(failure) }
+                } actions: {
+                    Button("Tentar novamente") { start(location) }
+                }
+            } else {
+                ContentUnavailableView {
+                    Label("Uso do disco", systemImage: "internaldrive")
+                } description: {
+                    Text("Escolha uma pasta ou unidade para descobrir o que ocupa mais espaço.")
+                } actions: {
+                    Button("Escolher pasta ou unidade…", action: choose)
+                        .buttonStyle(.borderedProminent)
+                }
+            }
         }
-        .padding()
+        .frame(minWidth: 660, minHeight: 420)
+        .toolbar {
+            if let location, request == nil {
+                Button("Analisar novamente", systemImage: "arrow.clockwise") { start(location) }
+                    .keyboardShortcut("r")
+            }
+            Button("Escolher pasta ou unidade", systemImage: "folder", action: choose)
+                .keyboardShortcut("o")
+        }
+        .task(id: request) {
+            guard let token = request, let location else { return }
+            let update: @MainActor @Sendable (ScanProgress) -> Void = { value in
+                if request == token { progress = value }
+            }
+            let worker = Task.detached(priority: .userInitiated) {
+                try DiskScanner.scan(location) { value in
+                    Task { @MainActor in update(value) }
+                }
+            }
+            let outcome = await withTaskCancellationHandler {
+                await worker.result
+            } onCancel: {
+                worker.cancel()
+            }
+            guard request == token, !Task.isCancelled else { return }
+            request = nil
+            switch outcome {
+            case .success(let scan):
+                result = scan
+                progress = scan.totals
+            case .failure(let error):
+                failure = error.localizedDescription
+            }
+        }
+    }
+
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Analisar"
+        panel.message = "Selecione uma pasta ou unidade"
+        if panel.runModal() == .OK, let url = panel.url { start(url) }
+    }
+
+    private func start(_ url: URL) {
+        location = url
+        progress = ScanProgress()
+        result = nil
+        failure = nil
+        request = UUID()
+    }
+
+    private func summary(_ url: URL) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: "folder.fill").font(.largeTitle).foregroundStyle(.blue)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(url.path).font(.headline).lineLimit(1).truncationMode(.middle)
+                Text("\(progress.folders) pastas · \(progress.files) arquivos")
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing) {
+                Text(formatBytes(progress.bytes)).font(.title2.bold()).monospacedDigit()
+                Text(request == nil && result != nil ? "Espaço ocupado" : "Total parcial")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(20)
+    }
+
+    @ViewBuilder private func explorer(_ scan: ScanResult) -> some View {
+        if progress.skipped > 0 || progress.estimates > 0 {
+            Label("Falhas de leitura: \(progress.skipped) · Tamanhos estimados: \(progress.estimates)",
+                  systemImage: "exclamationmark.triangle")
+                .font(.callout).padding(8)
+        }
+        if let children = scan.root.children, !children.isEmpty {
+            HStack {
+                Text("Nome")
+                Spacer()
+                Text("Fração do total").frame(width: 190)
+                Text("Ocupado ↓").frame(width: 105, alignment: .trailing)
+            }
+            .font(.subheadline.bold()).foregroundStyle(.secondary)
+            .padding(.horizontal, 24).padding(.vertical, 8)
+            List(children, children: \.children) { item in
+                DiskRow(item: item, total: scan.root.bytes)
+            }
+            .listStyle(.inset(alternatesRowBackgrounds: true))
+        } else {
+            ContentUnavailableView(progress.skipped == 0 ? "Pasta vazia" : "Nenhum item legível",
+                                   systemImage: "folder")
+        }
     }
 }
 
-#Preview {
-    ContentView()
+private struct DiskRow: View {
+    let item: DiskItem
+    let total: Int64
+
+    var body: some View {
+        let fraction = total > 0 ? Double(item.bytes) / Double(total) : 0
+        HStack {
+            Image(systemName: item.children == nil ? "doc" : "folder.fill")
+                .foregroundStyle(item.children == nil ? Color.secondary : .blue)
+                .frame(width: 18)
+            Text(verbatim: item.name).lineLimit(1).truncationMode(.middle).help(item.name)
+            Spacer()
+            ProgressView(value: fraction).frame(width: 120)
+            Text(fraction, format: .percent.precision(.fractionLength(1)))
+                .foregroundStyle(.secondary).frame(width: 62, alignment: .trailing)
+            Text(item.shared ? "Já contado" : formatBytes(item.bytes))
+                .frame(width: 105, alignment: .trailing)
+                .help(item.shared ? "Outro link para este arquivo já foi contado." : "\(item.bytes) bytes")
+        }
+        .monospacedDigit().padding(.vertical, 3)
+    }
+}
+
+private func formatBytes(_ bytes: Int64) -> String {
+    bytes.formatted(.byteCount(style: .file, spellsOutZero: false))
 }
