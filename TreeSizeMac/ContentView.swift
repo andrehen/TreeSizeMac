@@ -128,17 +128,6 @@ struct ContentView: View {
         }
         .font(.callout).padding(8)
         if let children = scan.root.children, !children.isEmpty {
-            HStack {
-                Text("Nome")
-                Spacer()
-                Text("Arquivos")
-                    .frame(width: 88, alignment: .trailing)
-                    .help("Total de arquivos na pasta e em todas as subpastas")
-                Text("Fração do total").frame(width: 190)
-                Text("Ocupado ↓").frame(width: 105, alignment: .trailing)
-            }
-            .font(.subheadline.bold()).foregroundStyle(.secondary)
-            .padding(.horizontal, 24).padding(.vertical, 8)
             ExplorerList(items: children, total: scan.root.bytes, rootURL: rootURL)
                 .id(scan.root.id)
         } else {
@@ -160,7 +149,38 @@ private struct ExplorerList: View {
         self.total = total
     }
 
+    private func sortButton(_ title: String, column: ExplorerNavigation.SortColumn, width: CGFloat) -> some View {
+        let active = navigation.column == column
+        return Button {
+            navigation.sort(by: column)
+            focused = true
+        } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                if active {
+                    Image(systemName: navigation.descending ? "arrow.down" : "arrow.up")
+                }
+            }
+            .frame(width: width, alignment: .trailing)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(active ? (navigation.descending ? "Decrescente" : "Crescente") : "")
+    }
+
     var body: some View {
+        HStack {
+            Text("Nome")
+            Spacer()
+            sortButton("Arquivos", column: .files, width: 88)
+                .help("Ordenar pelo total de arquivos na pasta e em todas as subpastas")
+            Text("Fração do total").frame(width: 190)
+            sortButton("Ocupado", column: .bytes, width: 105)
+                .help("Ordenar pelo espaço ocupado")
+        }
+        .font(.subheadline.bold()).foregroundStyle(.secondary)
+        .padding(.horizontal, 24).padding(.vertical, 8)
+
         ScrollViewReader { proxy in
             List(navigation.rows, selection: $navigation.selection) { row in
                 HStack(spacing: 4) {

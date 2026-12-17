@@ -37,6 +37,27 @@ struct ExplorerNavigationTests {
         nav.toggle(nested.id)
         nav.toggle(folder.id)
         precondition(nav.selection == folder.id && nav.rows.map(\.id) == [folder.id, sibling.id])
+
+        let bigFile = DiskItem(name: "big", bytes: 100)
+        let large = DiskItem(name: "large", bytes: 100, children: [bigFile], fileCount: 1)
+        let many = DiskItem(name: "many", bytes: 1, children: [folder, sibling], fileCount: 2)
+        var sorted = ExplorerNavigation(items: [large, many])
+        sorted.sort(by: .files)
+        precondition(sorted.rows.map(\.id) == [many.id, large.id])
+        sorted.toggle(many.id)
+        sorted.toggle(folder.id)
+        sorted.selection = nested.id
+        sorted.sort(by: .files)
+        precondition(sorted.rows.map(\.id) == [large.id, many.id, folder.id, empty.id, nested.id, sibling.id])
+        precondition(sorted.selection == nested.id)
+        precondition(sorted.url(for: nested.id, under: root)?.path == "/Volumes/Test/many/folder/nested")
+        sorted.toggle(folder.id)
+        sorted.toggle(folder.id)
+        precondition(sorted.rows[3].id == empty.id)
+        sorted.sort(by: .bytes)
+        precondition(sorted.rows.map(\.id) == [large.id, many.id, folder.id, nested.id, empty.id, sibling.id])
+        sorted.sort(by: .bytes)
+        precondition(sorted.rows.map(\.id) == [many.id, sibling.id, folder.id, empty.id, nested.id, large.id])
         print("Explorer navigation tests passed")
     }
 }
