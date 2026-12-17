@@ -1,0 +1,49 @@
+struct ExplorerNavigation {
+    struct Row: Identifiable {
+        let item: DiskItem
+        let depth: Int
+        var expanded = false
+        var id: DiskItem.ID { item.id }
+        var expandable: Bool { item.children?.isEmpty == false }
+    }
+
+    private(set) var rows: [Row]
+    var selection: DiskItem.ID?
+
+    init(items: [DiskItem]) {
+        rows = items.map { Row(item: $0, depth: 0) }
+        selection = items.first?.id
+    }
+
+    mutating func toggle(_ id: DiskItem.ID) {
+        guard let index = rows.firstIndex(where: { $0.id == id }), rows[index].expandable else { return }
+        selection = id
+        let depth = rows[index].depth
+        if rows[index].expanded {
+            let end = rows[(index + 1)...].firstIndex { $0.depth <= depth } ?? rows.endIndex
+            rows.removeSubrange((index + 1)..<end)
+        } else if let children = rows[index].item.children {
+            rows.insert(contentsOf: children.map { Row(item: $0, depth: depth + 1) }, at: index + 1)
+        }
+        rows[index].expanded.toggle()
+    }
+
+    mutating func moveRight() {
+        guard let index = rows.firstIndex(where: { $0.id == selection }) else { return }
+        if rows[index].expanded {
+            selection = rows[index + 1].id
+        } else {
+            toggle(rows[index].id)
+        }
+    }
+
+    mutating func moveLeft() {
+        guard let index = rows.firstIndex(where: { $0.id == selection }) else { return }
+        let row = rows[index]
+        if row.expanded {
+            toggle(row.id)
+        } else if let parent = rows[..<index].last(where: { $0.depth < row.depth }) {
+            selection = parent.id
+        }
+    }
+}

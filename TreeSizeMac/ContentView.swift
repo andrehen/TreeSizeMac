@@ -130,13 +130,66 @@ struct ContentView: View {
             }
             .font(.subheadline.bold()).foregroundStyle(.secondary)
             .padding(.horizontal, 24).padding(.vertical, 8)
-            List(children, children: \.children) { item in
-                DiskRow(item: item, total: scan.root.bytes)
-            }
-            .listStyle(.inset(alternatesRowBackgrounds: true))
+            ExplorerList(items: children, total: scan.root.bytes)
+                .id(scan.root.id)
         } else {
             ContentUnavailableView(progress.skipped == 0 ? "Pasta vazia" : "Nenhum item legível",
                                    systemImage: "folder")
+        }
+    }
+}
+
+private struct ExplorerList: View {
+    @State private var navigation: ExplorerNavigation
+    @FocusState private var focused: Bool
+    let total: Int64
+
+    init(items: [DiskItem], total: Int64) {
+        _navigation = State(initialValue: ExplorerNavigation(items: items))
+        self.total = total
+    }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            List(navigation.rows, selection: $navigation.selection) { row in
+                HStack(spacing: 4) {
+                    Group {
+                        if row.expandable {
+                            Button {
+                                navigation.toggle(row.id)
+                                focused = true
+                            } label: {
+                                Image(systemName: row.expanded ? "chevron.down" : "chevron.right")
+                                    .font(.caption.bold())
+                                    .frame(width: 18, height: 22)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .focusable(false)
+                            .accessibilityLabel(row.expanded ? "Recolher pasta" : "Expandir pasta")
+                        } else {
+                            Color.clear.frame(width: 18, height: 22)
+                        }
+                    }
+                    .padding(.leading, CGFloat(min(row.depth, 10)) * 16)
+                    DiskRow(item: row.item, total: total)
+                }
+                .contentShape(Rectangle())
+                .tag(row.id)
+            }
+            .listStyle(.inset(alternatesRowBackgrounds: true))
+            .focused($focused)
+            .onAppear { focused = true }
+            .onKeyPress(.rightArrow) {
+                navigation.moveRight()
+                if let id = navigation.selection { proxy.scrollTo(id) }
+                return .handled
+            }
+            .onKeyPress(.leftArrow) {
+                navigation.moveLeft()
+                if let id = navigation.selection { proxy.scrollTo(id) }
+                return .handled
+            }
         }
     }
 }
