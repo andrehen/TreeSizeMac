@@ -1,0 +1,18 @@
+README.md
+  h_641e442ffd2145 49,53-69,91-97
+TreeSizeMac.xcodeproj/xcshareddata/xcschemes/TreeSizeMac.xcscheme
+  h_641e442ffd2145 1-78
+build.sh
+  h_641e442ffd2145 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "71e10e5e12e80cf396da56abcaa8ebe8dfed7865",
+  "prompts": {},
+  "humans": {
+    "h_641e442ffd2145": {
+      "author": "F0738330 Andre Henrique de Freitas Bandeira <andre.bandeira@bb.com.br>"
+    }
+  }
+}
