@@ -1,3 +1,5 @@
+import Foundation
+
 struct ExplorerNavigation {
     struct Row: Identifiable {
         let item: DiskItem
@@ -13,6 +15,21 @@ struct ExplorerNavigation {
     init(items: [DiskItem]) {
         rows = items.map { Row(item: $0, depth: 0) }
         selection = items.first?.id
+    }
+
+    // Resolve paths only on demand so large scans don't store a URL per item.
+    func url(for id: DiskItem.ID, under root: URL) -> URL? {
+        guard var index = rows.firstIndex(where: { $0.id == id }) else { return nil }
+        var path = [rows[index].item]
+        while rows[index].depth > 0 {
+            let depth = rows[index].depth
+            guard let parent = rows[..<index].lastIndex(where: { $0.depth < depth }) else { return nil }
+            path.append(rows[parent].item)
+            index = parent
+        }
+        return path.reversed().reduce(root) { url, item in
+            url.appendingPathComponent(item.name, isDirectory: item.children != nil)
+        }
     }
 
     mutating func toggle(_ id: DiskItem.ID) {

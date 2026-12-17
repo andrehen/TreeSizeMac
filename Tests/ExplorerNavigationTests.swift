@@ -1,8 +1,10 @@
 // swiftc TreeSizeMac/{DiskScanner,ExplorerNavigation}.swift Tests/ExplorerNavigationTests.swift -o /tmp/nav-tests && /tmp/nav-tests
+import Foundation
+
 @main
 struct ExplorerNavigationTests {
     static func main() {
-        let file = DiskItem(name: "file", bytes: 1)
+        let file = DiskItem(name: "ação #1.txt", bytes: 1)
         let nested = DiskItem(name: "nested", bytes: 1, children: [file])
         let empty = DiskItem(name: "empty", bytes: 0, children: [])
         let folder = DiskItem(name: "folder", bytes: 1, children: [nested, empty])
@@ -19,6 +21,10 @@ struct ExplorerNavigationTests {
         nav.moveRight()
         nav.moveRight()
         precondition(nav.selection == file.id && nav.rows.map(\.depth) == [0, 1, 2, 1, 0])
+        let root = URL(fileURLWithPath: "/Volumes/Test", isDirectory: true)
+        precondition(nav.url(for: file.id, under: root)?.path == "/Volumes/Test/folder/nested/ação #1.txt")
+        precondition(nav.url(for: empty.id, under: root)?.path == "/Volumes/Test/folder/empty")
+        precondition(nav.url(for: sibling.id, under: root)?.path == "/Volumes/Test/sibling")
         nav.moveLeft()
         precondition(nav.selection == nested.id)
         nav.moveLeft()

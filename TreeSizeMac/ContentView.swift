@@ -22,8 +22,8 @@ struct ContentView: View {
                         .keyboardShortcut(.cancelAction)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let result {
-                explorer(result)
+            } else if let result, let location {
+                explorer(result, at: location)
             } else if let location {
                 ContentUnavailableView {
                     Label(failure == nil ? "Análise cancelada" : "Falha na leitura",
@@ -115,7 +115,7 @@ struct ContentView: View {
         .padding(20)
     }
 
-    @ViewBuilder private func explorer(_ scan: ScanResult) -> some View {
+    @ViewBuilder private func explorer(_ scan: ScanResult, at rootURL: URL) -> some View {
         let elapsed = scan.duration < .milliseconds(1) ? "< 1 ms" : scan.duration.formatted(
             .units(allowed: [.hours, .minutes, .seconds, .milliseconds], width: .abbreviated, maximumUnitCount: 2)
         )
@@ -136,7 +136,7 @@ struct ContentView: View {
             }
             .font(.subheadline.bold()).foregroundStyle(.secondary)
             .padding(.horizontal, 24).padding(.vertical, 8)
-            ExplorerList(items: children, total: scan.root.bytes)
+            ExplorerList(items: children, total: scan.root.bytes, rootURL: rootURL)
                 .id(scan.root.id)
         } else {
             ContentUnavailableView(progress.skipped == 0 ? "Pasta vazia" : "Nenhum item legível",
@@ -149,8 +149,10 @@ private struct ExplorerList: View {
     @State private var navigation: ExplorerNavigation
     @FocusState private var focused: Bool
     let total: Int64
+    let rootURL: URL
 
-    init(items: [DiskItem], total: Int64) {
+    init(items: [DiskItem], total: Int64, rootURL: URL) {
+        self.rootURL = rootURL
         _navigation = State(initialValue: ExplorerNavigation(items: items))
         self.total = total
     }
@@ -182,6 +184,12 @@ private struct ExplorerList: View {
                 }
                 .contentShape(Rectangle())
                 .tag(row.id)
+                .contextMenu {
+                    Button("Mostrar no Finder", systemImage: "folder") {
+                        guard let url = navigation.url(for: row.id, under: rootURL) else { return }
+                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                    }
+                }
             }
             .listStyle(.inset(alternatesRowBackgrounds: true))
             .focused($focused)
