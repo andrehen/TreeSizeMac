@@ -25,6 +25,7 @@ nonisolated struct ScanProgress: Sendable {
 nonisolated struct ScanResult: Sendable {
     let root: DiskItem
     let totals: ScanProgress
+    let duration: Duration
 }
 
 nonisolated final class DiskScanner {
@@ -54,6 +55,7 @@ nonisolated final class DiskScanner {
 
     static func scan(_ url: URL, progress: (ScanProgress) -> Void) throws -> ScanResult {
         try Task.checkCancellation()
+        let started = ContinuousClock.now
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
@@ -131,6 +133,7 @@ nonisolated final class DiskScanner {
             var folder = stack.removeLast()
             try stack[stack.count - 1].append(folder.finish())
         }
-        return try ScanResult(root: stack[0].finish(), totals: totals)
+        let root = try stack[0].finish()
+        return ScanResult(root: root, totals: totals, duration: started.duration(to: .now))
     }
 }

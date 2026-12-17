@@ -116,11 +116,17 @@ struct ContentView: View {
     }
 
     @ViewBuilder private func explorer(_ scan: ScanResult) -> some View {
-        if progress.skipped > 0 || progress.estimates > 0 {
-            Label("Falhas de leitura: \(progress.skipped) · Tamanhos estimados: \(progress.estimates)",
-                  systemImage: "exclamationmark.triangle")
-                .font(.callout).padding(8)
+        let elapsed = scan.duration < .milliseconds(1) ? "< 1 ms" : scan.duration.formatted(
+            .units(allowed: [.hours, .minutes, .seconds, .milliseconds], width: .abbreviated, maximumUnitCount: 2)
+        )
+        HStack(spacing: 16) {
+            Label("Tempo de leitura: \(elapsed)", systemImage: "clock")
+            if progress.skipped > 0 || progress.estimates > 0 {
+                Label("Falhas de leitura: \(progress.skipped) · Tamanhos estimados: \(progress.estimates)",
+                      systemImage: "exclamationmark.triangle")
+            }
         }
+        .font(.callout).padding(8)
         if let children = scan.root.children, !children.isEmpty {
             HStack {
                 Text("Nome")

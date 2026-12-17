@@ -16,7 +16,9 @@ struct ScannerTests {
         try fm.createSymbolicLink(at: root.appendingPathComponent("loop"), withDestinationURL: root)
         let empty = root.appendingPathComponent("empty")
         try fm.createDirectory(at: empty, withIntermediateDirectories: false)
+        let started = ContinuousClock.now
         let scan = try DiskScanner.scan(root) { _ in }
+        precondition(scan.duration > .zero && scan.duration <= started.duration(to: .now))
         let items = scan.root.children!
         let size = try file.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize!
         precondition(scan.totals.files == 4 && scan.totals.folders == 3 && scan.totals.skipped == 0)
