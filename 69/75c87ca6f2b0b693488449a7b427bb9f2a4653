@@ -1,0 +1,16 @@
+.gitignore
+  h_641e442ffd2145 1-34
+README.md
+  h_641e442ffd2145 1-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "6975c87ca6f2b0b693488449a7b427bb9f2a4653",
+  "prompts": {},
+  "humans": {
+    "h_641e442ffd2145": {
+      "author": "F0738330 Andre Henrique de Freitas Bandeira <andre.bandeira@bb.com.br>"
+    }
+  }
+}
