@@ -22,6 +22,10 @@ struct ScannerTests {
         let items = scan.root.children!
         let size = try file.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize!
         precondition(scan.totals.files == 4 && scan.totals.folders == 3 && scan.totals.skipped == 0)
+        precondition(scan.root.fileCount == scan.totals.files)
+        precondition(items.first?.fileCount == 2)
+        precondition(items.first?.children?.first?.fileCount == 2)
+        precondition(items.contains { $0.name == "empty" && $0.fileCount == 0 })
         precondition(items.first?.name == "A" && items.first?.bytes == Int64(size))
         precondition(items.first?.children?.first?.children?.last?.shared == true)
         precondition(items.contains { $0.name == ".hidden" && $0.bytes > 0 })

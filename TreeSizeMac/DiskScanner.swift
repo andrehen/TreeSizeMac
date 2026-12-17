@@ -5,12 +5,22 @@ nonisolated final class DiskItem: Identifiable, Sendable {
     let bytes: Int64
     let children: [DiskItem]?
     let shared: Bool
+    let fileCount: Int
 
-    init(name: String, bytes: Int64, children: [DiskItem]? = nil, shared: Bool = false) {
+    init(name: String, bytes: Int64, shared: Bool = false) {
+        self.name = name
+        self.bytes = bytes
+        self.children = nil
+        self.shared = shared
+        self.fileCount = 1
+    }
+
+    init(name: String, bytes: Int64, children: [DiskItem], fileCount: Int) {
         self.name = name
         self.bytes = bytes
         self.children = children
-        self.shared = shared
+        self.shared = false
+        self.fileCount = fileCount
     }
 }
 
@@ -32,11 +42,13 @@ nonisolated final class DiskScanner {
     private struct Folder {
         let name: String
         var bytes: Int64 = 0
+        var fileCount = 0
         var children: [DiskItem] = []
 
         mutating func append(_ item: DiskItem) {
             children.append(item)
             bytes += item.bytes
+            fileCount += item.fileCount
         }
 
         mutating func finish() throws -> DiskItem {
@@ -44,7 +56,7 @@ nonisolated final class DiskScanner {
                 try Task.checkCancellation()
                 return $0.bytes == $1.bytes ? $0.name < $1.name : $0.bytes > $1.bytes
             }
-            return DiskItem(name: name, bytes: bytes, children: children)
+            return DiskItem(name: name, bytes: bytes, children: children, fileCount: fileCount)
         }
     }
 

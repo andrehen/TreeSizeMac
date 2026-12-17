@@ -5,9 +5,9 @@ import Foundation
 struct ExplorerNavigationTests {
     static func main() {
         let file = DiskItem(name: "ação #1.txt", bytes: 1)
-        let nested = DiskItem(name: "nested", bytes: 1, children: [file])
-        let empty = DiskItem(name: "empty", bytes: 0, children: [])
-        let folder = DiskItem(name: "folder", bytes: 1, children: [nested, empty])
+        let nested = DiskItem(name: "nested", bytes: 1, children: [file], fileCount: 1)
+        let empty = DiskItem(name: "empty", bytes: 0, children: [], fileCount: 0)
+        let folder = DiskItem(name: "folder", bytes: 1, children: [nested, empty], fileCount: 1)
         let sibling = DiskItem(name: "sibling", bytes: 0)
         var nav = ExplorerNavigation(items: [folder, sibling])
         precondition(nav.selection == folder.id)

@@ -131,6 +131,9 @@ struct ContentView: View {
             HStack {
                 Text("Nome")
                 Spacer()
+                Text("Arquivos")
+                    .frame(width: 88, alignment: .trailing)
+                    .help("Total de arquivos na pasta e em todas as subpastas")
                 Text("Fração do total").frame(width: 190)
                 Text("Ocupado ↓").frame(width: 105, alignment: .trailing)
             }
@@ -220,6 +223,8 @@ private struct DiskRow: View {
                 .frame(width: 18)
             Text(verbatim: item.name).lineLimit(1).truncationMode(.middle).help(item.name)
             Spacer()
+            Text(item.children == nil ? "—" : item.fileCount.formatted(.number))
+                .frame(width: 88, alignment: .trailing)
             ProgressView(value: fraction).frame(width: 120)
             Text(fraction, format: .percent.precision(.fractionLength(1)))
                 .foregroundStyle(.secondary).frame(width: 62, alignment: .trailing)
