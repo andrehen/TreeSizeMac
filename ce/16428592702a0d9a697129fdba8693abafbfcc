@@ -1,0 +1,18 @@
+Tests/ScannerTests.swift
+  h_641e442ffd2145 24,46-58
+TreeSizeMac/ContentView.swift
+  h_641e442ffd2145 10,125-137,145,151-177
+TreeSizeMac/DiskScanner.swift
+  h_641e442ffd2145 34-38,43,69,89,114,136,153-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "ce16428592702a0d9a697129fdba8693abafbfcc",
+  "prompts": {},
+  "humans": {
+    "h_641e442ffd2145": {
+      "author": "F0738330 Andre Henrique de Freitas Bandeira <andre.bandeira@bb.com.br>"
+    }
+  }
+}
