@@ -1,0 +1,14 @@
+TreeSizeMac/Assets.xcassets/AppIcon.appiconset/Contents.json
+  h_641e442ffd2145 2,4-7,10-13,16-19,22-25,28-31,34-37,40-43,46-49,52-55,58-61,64-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.3",
+  "base_commit_sha": "9a6556df932a2b128b4b90f7015f4657ef1756d9",
+  "prompts": {},
+  "humans": {
+    "h_641e442ffd2145": {
+      "author": "F0738330 Andre Henrique de Freitas Bandeira <andre.bandeira@bb.com.br>"
+    }
+  }
+}
