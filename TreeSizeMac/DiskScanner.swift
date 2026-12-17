@@ -28,14 +28,19 @@ nonisolated struct ScanProgress: Sendable {
     var files = 0
     var folders = 0
     var bytes: Int64 = 0
-    var skipped = 0
     var estimates = 0
+}
+
+nonisolated struct ReadFailure: Sendable {
+    let path: String
+    let reason: String
 }
 
 nonisolated struct ScanResult: Sendable {
     let root: DiskItem
     let totals: ScanProgress
     let duration: Duration
+    let failures: [ReadFailure]
 }
 
 nonisolated final class DiskScanner {
@@ -61,7 +66,7 @@ nonisolated final class DiskScanner {
     }
 
     private final class ReadErrors {
-        var count = 0
+        var failures: [ReadFailure] = []
         var rootError: Error?
     }
 
@@ -81,7 +86,7 @@ nonisolated final class DiskScanner {
             at: url, includingPropertiesForKeys: Array(keys), options: [],
             errorHandler: { failed, error in
                 if failed.path == url.path { errors.rootError = error }
-                errors.count += 1
+                errors.failures.append(ReadFailure(path: failed.path, reason: error.localizedDescription))
                 return !Task.isCancelled
             }
         ) else { throw CocoaError(.fileReadUnknown) }
@@ -106,7 +111,7 @@ nonisolated final class DiskScanner {
                     } else {
                         let allocated = values.totalFileAllocatedSize ?? values.fileAllocatedSize
                         guard let size = allocated ?? values.fileSize else {
-                            errors.count += 1
+                            errors.failures.append(ReadFailure(path: entry.path, reason: "Tamanho indisponível."))
                             return false
                         }
                         var duplicate = false
@@ -128,7 +133,7 @@ nonisolated final class DiskScanner {
                     }
                 } catch {
                     entries.skipDescendants()
-                    errors.count += 1
+                    errors.failures.append(ReadFailure(path: entry.path, reason: error.localizedDescription))
                 }
                 return false
             }
@@ -140,12 +145,12 @@ nonisolated final class DiskScanner {
         }
         try Task.checkCancellation()
         if let error = errors.rootError { throw error }
-        totals.skipped = errors.count
         while stack.count > 1 {
             var folder = stack.removeLast()
             try stack[stack.count - 1].append(folder.finish())
         }
         let root = try stack[0].finish()
-        return ScanResult(root: root, totals: totals, duration: started.duration(to: .now))
+        return ScanResult(root: root, totals: totals, duration: started.duration(to: .now),
+                          failures: errors.failures)
     }
 }

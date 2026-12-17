@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var progress = ScanProgress()
     @State private var result: ScanResult?
     @State private var failure: String?
+    @State private var showingFailures = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -121,9 +122,19 @@ struct ContentView: View {
         )
         HStack(spacing: 16) {
             Label("Tempo de leitura: \(elapsed)", systemImage: "clock")
-            if progress.skipped > 0 || progress.estimates > 0 {
-                Label("Falhas de leitura: \(progress.skipped) · Tamanhos estimados: \(progress.estimates)",
-                      systemImage: "exclamationmark.triangle")
+            if !scan.failures.isEmpty {
+                Button {
+                    showingFailures = true
+                } label: {
+                    Label("Falhas de leitura: \(scan.failures.count)", systemImage: "exclamationmark.triangle")
+                }
+                .buttonStyle(.link)
+                .sheet(isPresented: $showingFailures) {
+                    ReadFailuresView(failures: scan.failures)
+                }
+            }
+            if !scan.failures.isEmpty || progress.estimates > 0 {
+                Text("Tamanhos estimados: \(progress.estimates)")
             }
         }
         .font(.callout).padding(8)
@@ -131,9 +142,36 @@ struct ContentView: View {
             ExplorerList(items: children, total: scan.root.bytes, rootURL: rootURL)
                 .id(scan.root.id)
         } else {
-            ContentUnavailableView(progress.skipped == 0 ? "Pasta vazia" : "Nenhum item legível",
+            ContentUnavailableView(scan.failures.isEmpty ? "Pasta vazia" : "Nenhum item legível",
                                    systemImage: "folder")
         }
+    }
+}
+
+private struct ReadFailuresView: View {
+    @Environment(\.dismiss) private var dismiss
+    let failures: [ReadFailure]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Falhas de leitura (\(failures.count))").font(.title2.bold())
+            List(failures.indices, id: \.self) { index in
+                let failure = failures[index]
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: failure.path).font(.body.monospaced())
+                    Text(verbatim: failure.reason).foregroundStyle(.secondary)
+                }
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 6)
+            }
+            Button("Fechar") { dismiss() }
+                .keyboardShortcut(.defaultAction)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(20)
+        .frame(width: 600, height: 390)
+        .onExitCommand { dismiss() }
     }
 }
 

@@ -21,7 +21,7 @@ struct ScannerTests {
         precondition(scan.duration > .zero && scan.duration <= started.duration(to: .now))
         let items = scan.root.children!
         let size = try file.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize!
-        precondition(scan.totals.files == 4 && scan.totals.folders == 3 && scan.totals.skipped == 0)
+        precondition(scan.totals.files == 4 && scan.totals.folders == 3 && scan.failures.isEmpty)
         precondition(scan.root.fileCount == scan.totals.files)
         precondition(items.first?.fileCount == 2)
         precondition(items.first?.children?.first?.fileCount == 2)
@@ -43,6 +43,19 @@ struct ScannerTests {
             }.value
             fatalError("Cancellation ignored")
         } catch is CancellationError {}
+        if geteuid() != 0 {
+            let blocked = root.appendingPathComponent("sem acesso")
+            try fm.createDirectory(at: blocked, withIntermediateDirectories: false)
+            try Data([1]).write(to: blocked.appendingPathComponent("hidden"))
+            try fm.setAttributes([.posixPermissions: 0], ofItemAtPath: blocked.path)
+            defer { try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: blocked.path) }
+            let partial = try DiskScanner.scan(root) { _ in }
+            precondition(partial.failures.count == 1)
+            let reported = partial.failures[0].path
+            precondition(reported == blocked.path || reported == "/private" + blocked.path)
+            precondition(!partial.failures[0].reason.isEmpty)
+            precondition(partial.totals.files == scan.totals.files)
+        }
         print("Scanner tests passed")
     }
 }
