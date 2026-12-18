@@ -59,14 +59,23 @@ struct ContentView: View {
             let update: @MainActor @Sendable (ScanProgress) -> Void = { value in
                 if request == token { progress = value }
             }
+            let diagnostics = ScanDiagnostics.start(location, id: token)
             let worker = Task.detached(priority: .userInitiated) {
-                try DiskScanner.scan(location) { value in
-                    Task { @MainActor in update(value) }
+                do {
+                    let result = try DiskScanner.scan(location, diagnostics: diagnostics) { value in
+                        Task { @MainActor in update(value) }
+                    }
+                    diagnostics?.finish("completed")
+                    return result
+                } catch {
+                    diagnostics?.finish(error is CancellationError ? "cancelled" : "failed \(error)")
+                    throw error
                 }
             }
             let outcome = await withTaskCancellationHandler {
                 await worker.result
             } onCancel: {
+                diagnostics?.cancelRequested()
                 worker.cancel()
             }
             guard request == token, !Task.isCancelled else { return }

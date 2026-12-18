@@ -1,4 +1,4 @@
-// swiftc TreeSizeMac/{DiskScanner,ExplorerNavigation}.swift Tests/ExplorerNavigationTests.swift -o /tmp/nav-tests && /tmp/nav-tests
+// swiftc TreeSizeMac/{DiskScanner,ScanDiagnostics,ExplorerNavigation}.swift Tests/ExplorerNavigationTests.swift -o /tmp/nav-tests && /tmp/nav-tests
 import Foundation
 
 @main

@@ -1,4 +1,4 @@
-// swiftc -O TreeSizeMac/DiskScanner.swift Tests/ScannerTests.swift -o /tmp/scan-tests && /tmp/scan-tests
+// swiftc -O TreeSizeMac/DiskScanner.swift TreeSizeMac/ScanDiagnostics.swift Tests/ScannerTests.swift -o /tmp/scan-tests && /tmp/scan-tests
 import Foundation
 
 @main

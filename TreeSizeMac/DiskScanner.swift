@@ -45,6 +45,7 @@ nonisolated struct ScanResult: Sendable {
 
 nonisolated final class DiskScanner {
     private struct Folder {
+        let url: URL
         let name: String
         var bytes: Int64 = 0
         var fileCount = 0
@@ -70,9 +71,10 @@ nonisolated final class DiskScanner {
         var rootError: Error?
     }
 
-    static func scan(_ url: URL, progress: (ScanProgress) -> Void) throws -> ScanResult {
+    static func scan(_ url: URL, diagnostics: ScanDiagnostics? = nil, progress: (ScanProgress) -> Void) throws -> ScanResult {
         try Task.checkCancellation()
         let started = ContinuousClock.now
+        diagnostics?.begin("securityScope", url)
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
@@ -82,6 +84,7 @@ nonisolated final class DiskScanner {
             .fileAllocatedSizeKey, .fileSizeKey, .linkCountKey
         ]
         let errors = ReadErrors()
+        diagnostics?.begin("enumerator", url)
         guard let entries = FileManager.default.enumerator(
             at: url, includingPropertiesForKeys: Array(keys), options: [],
             errorHandler: { failed, error in
@@ -91,23 +94,29 @@ nonisolated final class DiskScanner {
             }
         ) else { throw CocoaError(.fileReadUnknown) }
 
-        var stack = [Folder(name: url.lastPathComponent)]
+        var stack = [Folder(url: url, name: url.lastPathComponent)]
         var links = Set<AnyHashable>()
         var totals = ScanProgress()
         var nextUpdate = ContinuousClock.now
         // Depth-first enumeration lets us finalize each directory exactly once.
+        var lastKnown = url
+        defer { diagnostics?.update(totals, errors: errors.failures.count) }
         while !Task.isCancelled {
             let done = try autoreleasepool {
+                diagnostics?.begin("nextObject", lastKnown)
                 guard let entry = entries.nextObject() as? URL else { return true }
+                lastKnown = entry
                 while stack.count > entries.level {
                     var folder = stack.removeLast()
+                    diagnostics?.begin("folder.finish", folder.url)
                     try stack[stack.count - 1].append(folder.finish())
                 }
                 do {
+                    diagnostics?.begin("resourceValues", entry)
                     let values = try entry.resourceValues(forKeys: keys)
                     if values.isDirectory == true && values.isSymbolicLink != true {
                         totals.folders += 1
-                        stack.append(Folder(name: entry.lastPathComponent))
+                        stack.append(Folder(url: entry, name: entry.lastPathComponent))
                     } else {
                         let allocated = values.totalFileAllocatedSize ?? values.fileAllocatedSize
                         guard let size = allocated ?? values.fileSize else {
@@ -116,6 +125,7 @@ nonisolated final class DiskScanner {
                         }
                         var duplicate = false
                         if (values.linkCount ?? 1) > 1 {
+                            diagnostics?.begin("fileResourceIdentifier", entry)
                             if let id = try? entry.resourceValues(forKeys: [.fileResourceIdentifierKey])
                                 .fileResourceIdentifier as? AnyHashable {
                                 duplicate = !links.insert(id).inserted
@@ -132,6 +142,7 @@ nonisolated final class DiskScanner {
                         )
                     }
                 } catch {
+                    diagnostics?.begin("skipDescendants", entry)
                     entries.skipDescendants()
                     errors.failures.append(ReadFailure(path: entry.path, reason: error.localizedDescription))
                 }
@@ -139,6 +150,7 @@ nonisolated final class DiskScanner {
             }
             if done { break }
             if ContinuousClock.now >= nextUpdate {
+                diagnostics?.update(totals, errors: errors.failures.count)
                 progress(totals)
                 nextUpdate = .now + .milliseconds(150)
             }
@@ -147,9 +159,12 @@ nonisolated final class DiskScanner {
         if let error = errors.rootError { throw error }
         while stack.count > 1 {
             var folder = stack.removeLast()
+            diagnostics?.begin("folder.finish", folder.url)
             try stack[stack.count - 1].append(folder.finish())
         }
+        diagnostics?.begin("folder.finish", url)
         let root = try stack[0].finish()
+        diagnostics?.begin("cleanup", url)
         return ScanResult(root: root, totals: totals, duration: started.duration(to: .now),
                           failures: errors.failures)
     }

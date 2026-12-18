@@ -75,19 +75,38 @@ Para recompilar, execute `./build.sh` novamente na raiz do projeto. Se tiver cop
 
 O [scanner](TreeSizeMac/DiskScanner.swift) acumula o tamanho e a quantidade de arquivos durante a mesma passagem pela árvore. A [navegação](TreeSizeMac/ExplorerNavigation.swift) mantém a seleção e as pastas expandidas ao reordenar os resultados. A [interface](TreeSizeMac/ContentView.swift) usa esses dados sem repetir a leitura do disco.
 
+### Diagnóstico de uma análise parada
+
+Execute pelo Xcode em **Debug**. A versão Release gerada por `build.sh` não ativa o diagnóstico. Cada análise tem um UUID próprio. O monitor registra o estado a cada 5 segundos na categoria `Scan` do OSLog e em arquivo local. Se o console ocultar mensagens privadas, consulte o arquivo.
+
+Quando a contagem parar, aguarde 15 segundos, clique em **Cancelar** e mantenha o app aberto por mais 15 segundos. No Finder, pressione **⇧⌘G** e cole o caminho abaixo.
+
+```text
+~/Library/Containers/com.home.andrehen.TreeSizeMac/Data/Library/Logs/TreeSizeMac/
+```
+
+Abra `scan.log`. Ao atingir cerca de 2 MiB, o arquivo passa a ser `scan.previous.log`, substituindo a cópia anterior. **Os arquivos contêm caminhos completos em texto simples.** Oculte nomes pessoais antes de compartilhar.
+
+- `STALLED` indica que a mesma etapa está ativa há pelo menos 10 segundos. Em `nextObject`, `lastKnown` é o último item retornado ou a raiz inicial. O próximo item ainda é desconhecido.
+- `CANCEL_REQUESTED` marca o pedido de cancelamento. `cancelPending` mostra há quanto tempo a tarefa ainda não retornou. Procure `WORKER_EXIT` com o mesmo UUID para confirmar o fim.
+- `mainReplyAge` mede os segundos desde a última resposta da fila principal. Cerca de 5 segundos é habitual. `peakRSSMiB` é o pico de memória residente do processo desde a abertura do app.
+- Se a espera persistir, pause no Xcode e execute `thread backtrace all` no LLDB para identificar a chamada em curso.
+
 ### Testes
 
-Execute os dois programas de teste na raiz do repositório, com o Xcode instalado.
+Execute os três programas de teste na raiz do repositório, com o Xcode instalado.
 
 ```sh
 test_dir=$(mktemp -d)
-swiftc -O TreeSizeMac/DiskScanner.swift Tests/ScannerTests.swift \
+swiftc -O TreeSizeMac/DiskScanner.swift TreeSizeMac/ScanDiagnostics.swift Tests/ScannerTests.swift \
   -o "$test_dir/scanner" && "$test_dir/scanner"
-swiftc TreeSizeMac/DiskScanner.swift TreeSizeMac/ExplorerNavigation.swift \
+swiftc TreeSizeMac/DiskScanner.swift TreeSizeMac/ScanDiagnostics.swift TreeSizeMac/ExplorerNavigation.swift \
   Tests/ExplorerNavigationTests.swift -o "$test_dir/navigation" && "$test_dir/navigation"
+swiftc -D DEBUG TreeSizeMac/DiskScanner.swift TreeSizeMac/ScanDiagnostics.swift Tests/DiagnosticsTests.swift \
+  -o "$test_dir/diagnostics" && "$test_dir/diagnostics"
 ```
 
-Os testes cobrem totais recursivos, links, falhas de leitura, cancelamento, navegação, ordenação e resolução de caminhos para o Finder.
+Os testes cobrem totais recursivos, links, falhas de leitura, cancelamento, detecção de espera após cancelamento, navegação, ordenação e resolução de caminhos para o Finder.
 
 ## Melhorias futuras
 
