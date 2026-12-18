@@ -107,7 +107,7 @@ struct ContentView: View {
                     .keyboardShortcut("r")
             }
             Button(.toolbarChooseFolder, systemImage: "folder", action: choose)
-                .keyboardShortcut("o")
+                .keyboardShortcut("o", modifiers: result?.root.children?.isEmpty == false ? [.command, .shift] : .command)
                 .disabled(request != nil)
         }
         .task(id: request) {
@@ -301,6 +301,12 @@ private struct ExplorerList: View {
         self.total = total
     }
 
+    private func showInFinder(_ ids: Set<DiskItem.ID>) {
+        guard !ids.isEmpty else { return }
+        let urls = navigation.urls(for: ids, under: rootURL)
+        if !urls.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(urls) }
+    }
+
     private func sortButton(_ title: LocalizedStringResource, column: ExplorerNavigation.SortColumn, width: CGFloat) -> some View {
         let active = navigation.column == column
         return Button {
@@ -376,8 +382,7 @@ private struct ExplorerList: View {
             .contextMenu(forSelectionType: DiskItem.ID.self) { ids in
                 if !ids.isEmpty {
                     Button(.explorerShowInFinder, systemImage: "folder") {
-                        let urls = navigation.urls(for: ids, under: rootURL)
-                        if !urls.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(urls) }
+                        showInFinder(ids)
                     }
                     Divider()
                     let action = navigation.deletionAction(for: ids)
@@ -392,6 +397,13 @@ private struct ExplorerList: View {
                 }
             }
             .listStyle(.inset(alternatesRowBackgrounds: true))
+            .toolbar {
+                Button(.explorerShowInFinder, systemImage: "magnifyingglass") {
+                    showInFinder(navigation.selection)
+                }
+                .keyboardShortcut("o")
+                .disabled(navigation.selection.isEmpty)
+            }
             .focused($focused)
             .onAppear { focused = true }
             .onKeyPress(.rightArrow) {

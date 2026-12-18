@@ -15,7 +15,7 @@ Na barra de menus, abra **Idioma** (ou **Language**) e escolha **Português (Bra
 1. Clique em **Escolher pasta ou unidade** ou pressione **⌘O**.
 2. Quando a análise terminar, expanda uma pasta para ver como o espaço se distribui entre os itens dentro dela.
 3. Clique em **Arquivos** para identificar pastas com muitos arquivos pequenos, como `node_modules`. Clique em **Ocupado** para voltar à ordenação por tamanho. Um segundo clique na mesma coluna inverte a ordem.
-4. Clique com o botão direito em um item e escolha **Mostrar no Finder** para localizá-lo.
+4. Selecione um ou mais itens e pressione **⌘O** para mostrá-los no Finder. A mesma ação está disponível na barra de ferramentas e no menu de contexto. Com a lista de resultados aberta, use **⇧⌘O** para escolher outra pasta ou unidade.
 
 ### Simular a exclusão de arquivos e pastas
 
