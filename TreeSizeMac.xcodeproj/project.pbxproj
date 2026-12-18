@@ -86,10 +86,11 @@
 				};
 			};
 			buildConfigurationList = 737723F730D44F0D00107E6C /* Build configuration list for PBXProject "TreeSizeMac" */;
-			developmentRegion = en;
+			developmentRegion = "pt-BR";
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+				"pt-BR",
+				"en-US",
 				Base,
 			);
 			mainGroup = 737723F330D44F0D00107E6C;

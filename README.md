@@ -10,6 +10,8 @@ O aplicativo é escrito em Swift e SwiftUI. A análise acontece localmente, com 
 
 ## Como usar
 
+Na barra de menus, abra **Idioma** (ou **Language**) e escolha **Português (Brasil)** ou **English (US)**. O aplicativo começa em português e salva a escolha neste Mac. A troca vale para a janela atual, sem reiniciar a análise. Os menus padrão do macOS e as mensagens de erro fornecidas pelo sistema podem seguir o idioma do sistema.
+
 1. Clique em **Escolher pasta ou unidade** ou pressione **⌘O**.
 2. Quando a análise terminar, expanda uma pasta para ver como o espaço se distribui entre os itens dentro dela.
 3. Clique em **Arquivos** para identificar pastas com muitos arquivos pequenos, como `node_modules`. Clique em **Ocupado** para voltar à ordenação por tamanho. Um segundo clique na mesma coluna inverte a ordem.

@@ -54,7 +54,7 @@ struct ScannerTests {
             precondition(partial.failures.count == 1)
             let reported = partial.failures[0].path
             precondition(reported == blocked.path || reported == "/private" + blocked.path)
-            precondition(!partial.failures[0].reason.isEmpty)
+            precondition(partial.failures[0].reason?.isEmpty == false)
             precondition(partial.totals.files == scan.totals.files)
         }
         try testCloudStorage(in: root)

@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 struct ExclusionsView: View {
+    @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @Binding var skipCloudStorage: Bool
     @Binding var paths: [String]
@@ -55,7 +56,7 @@ struct ExclusionsView: View {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.prompt = "Excluir da análise"
+        panel.prompt = locale.appString("Excluir da análise")
         guard panel.runModal() == .OK else { return }
         for url in panel.urls where !paths.contains(url.path) {
             paths.append(url.path)

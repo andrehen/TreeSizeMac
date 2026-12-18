@@ -72,7 +72,7 @@ nonisolated struct ScanProgress: Sendable {
 
 nonisolated struct ReadFailure: Sendable {
     let path: String
-    let reason: String
+    let reason: String?
 }
 
 nonisolated struct ScanResult: Sendable {
@@ -177,7 +177,7 @@ nonisolated final class DiskScanner {
                     } else {
                         let allocated = values.totalFileAllocatedSize ?? values.fileAllocatedSize
                         guard let size = allocated ?? values.fileSize else {
-                            errors.failures.append(ReadFailure(path: entry.path, reason: "Tamanho indisponível."))
+                            errors.failures.append(ReadFailure(path: entry.path, reason: nil))
                             return false
                         }
                         var duplicate = false

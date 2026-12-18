@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.locale) private var locale
     @State private var location: URL?
     @State private var request: UUID?
     @State private var progress = ScanProgress()
@@ -159,8 +160,8 @@ struct ContentView: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Analisar"
-        panel.message = "Selecione uma pasta ou unidade"
+        panel.prompt = locale.appString("Analisar")
+        panel.message = locale.appString("Selecione uma pasta ou unidade")
         if panel.runModal() == .OK, let url = panel.url { start(url) }
     }
 
@@ -182,12 +183,12 @@ struct ContentView: View {
             Image(systemName: "folder.fill").font(.largeTitle).foregroundStyle(.blue)
             VStack(alignment: .leading, spacing: 4) {
                 Text(url.path).font(.headline).lineLimit(1).truncationMode(.middle)
-                Text("\(progress.folders) pastas · \(progress.files) arquivos")
+                Text("Pastas: \(progress.folders) · Arquivos: \(progress.files)")
                     .foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing) {
-                Text(formatBytes(progress.bytes)).font(.title2.bold()).monospacedDigit()
+                Text(progress.bytes, format: .byteCount(style: .file, spellsOutZero: false)).font(.title2.bold()).monospacedDigit()
                 Text(request == nil && result?.skippedFolders.isEmpty == true ? "Espaço ocupado" : "Total parcial")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -197,7 +198,7 @@ struct ContentView: View {
 
     @ViewBuilder private func explorer(_ scan: ScanResult, at rootURL: URL) -> some View {
         let elapsed = scan.duration < .milliseconds(1) ? "< 1 ms" : scan.duration.formatted(
-            .units(allowed: [.hours, .minutes, .seconds, .milliseconds], width: .abbreviated, maximumUnitCount: 2)
+            .units(allowed: [.hours, .minutes, .seconds, .milliseconds], width: .abbreviated, maximumUnitCount: 2).locale(locale)
         )
         HStack(spacing: 16) {
             Label("Tempo de leitura: \(elapsed)", systemImage: "clock")
@@ -265,7 +266,11 @@ private struct ReadFailuresView: View {
                 let failure = failures[index]
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: failure.path).font(.body.monospaced())
-                    Text(verbatim: failure.reason).foregroundStyle(.secondary)
+                    if let reason = failure.reason {
+                        Text(verbatim: reason).foregroundStyle(.secondary)
+                    } else {
+                        Text("Tamanho indisponível.").foregroundStyle(.secondary)
+                    }
                 }
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
@@ -293,7 +298,7 @@ private struct ExplorerList: View {
         self.total = total
     }
 
-    private func sortButton(_ title: String, column: ExplorerNavigation.SortColumn, width: CGFloat) -> some View {
+    private func sortButton(_ title: LocalizedStringKey, column: ExplorerNavigation.SortColumn, width: CGFloat) -> some View {
         let active = navigation.column == column
         return Button {
             navigation.sort(by: column)
@@ -376,6 +381,7 @@ private struct ExplorerList: View {
 }
 
 private struct DiskRow: View {
+    @Environment(\.locale) private var locale
     let item: DiskItem
     let total: Int64
 
@@ -387,19 +393,21 @@ private struct DiskRow: View {
                 .frame(width: 18)
             Text(verbatim: item.name).lineLimit(1).truncationMode(.middle).help(item.name)
             Spacer()
-            Text(item.children == nil ? "—" : item.fileCount.formatted(.number))
+            Text(item.children == nil ? "—" : item.fileCount.formatted(.number.locale(locale)))
                 .frame(width: 88, alignment: .trailing)
             ProgressView(value: fraction).frame(width: 120)
             Text(fraction, format: .percent.precision(.fractionLength(1)))
                 .foregroundStyle(.secondary).frame(width: 62, alignment: .trailing)
-            Text(item.shared ? "Já contado" : formatBytes(item.bytes))
+            Group {
+                if item.shared {
+                    Text("Já contado")
+                } else {
+                    Text(item.bytes, format: .byteCount(style: .file, spellsOutZero: false))
+                }
+            }
                 .frame(width: 105, alignment: .trailing)
                 .help(item.shared ? "Outro link para este arquivo já foi contado." : "\(item.bytes) bytes")
         }
         .monospacedDigit().padding(.vertical, 3)
     }
-}
-
-private func formatBytes(_ bytes: Int64) -> String {
-    bytes.formatted(.byteCount(style: .file, spellsOutZero: false))
 }

@@ -7,12 +7,40 @@
 
 import SwiftUI
 
+enum AppLanguage: String, CaseIterable {
+    case portuguese = "pt-BR"
+    case english = "en-US"
+
+    var locale: Locale { Locale(identifier: rawValue) }
+    var name: String { self == .portuguese ? "Português (Brasil)" : "English (US)" }
+}
+
+extension Locale {
+    // AppKit panels and menu titles don't inherit SwiftUI's locale.
+    func appString(_ key: String) -> String {
+        Bundle.main.localizedString(forKey: key, value: nil, table: nil, localizations: [language])
+    }
+}
+
 @main
 struct TreeSizeMacApp: App {
+    @AppStorage("appLanguage") private var language = AppLanguage.portuguese
+
     var body: some Scene {
         Window("TreeSizeMac", id: "main") {
             ContentView()
+                .environment(\.locale, language.locale)
         }
         .defaultSize(width: 920, height: 620)
+        .commands {
+            CommandMenu(language.locale.appString("Idioma")) {
+                ForEach(AppLanguage.allCases, id: \.self) { option in
+                    Toggle(option.name, isOn: Binding(
+                        get: { language == option },
+                        set: { _ in language = option }
+                    ))
+                }
+            }
+        }
     }
 }
