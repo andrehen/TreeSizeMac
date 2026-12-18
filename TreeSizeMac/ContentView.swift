@@ -372,19 +372,21 @@ private struct ExplorerList: View {
                 }
                 .contentShape(Rectangle())
                 .tag(row.id)
-                .contextMenu {
+            }
+            .contextMenu(forSelectionType: DiskItem.ID.self) { ids in
+                if !ids.isEmpty {
                     Button(.explorerShowInFinder, systemImage: "folder") {
-                        guard let url = navigation.url(for: row.id, under: rootURL) else { return }
-                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                        let urls = navigation.urls(for: ids, under: rootURL)
+                        if !urls.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(urls) }
                     }
                     Divider()
-                    if row.inheritsDeletion {
+                    let action = navigation.deletionAction(for: ids)
+                    if action == .inherited {
                         Button(.simulationInherited) {}.disabled(true)
                     } else {
-                        let marked = navigation.isMarked(row)
-                        Button(marked ? .simulationUnmark : .simulationMark,
-                               systemImage: marked ? "arrow.uturn.backward" : "minus.circle") {
-                            navigation.toggleDeletion(row.id)
+                        Button(action == .unmark ? .simulationUnmark : .simulationMark,
+                               systemImage: action == .unmark ? "arrow.uturn.backward" : "minus.circle") {
+                            navigation.apply(action, to: ids)
                         }
                     }
                 }
@@ -394,12 +396,12 @@ private struct ExplorerList: View {
             .onAppear { focused = true }
             .onKeyPress(.rightArrow) {
                 navigation.moveRight()
-                if let id = navigation.selection { proxy.scrollTo(id) }
+                if let id = navigation.singleSelection { proxy.scrollTo(id) }
                 return .handled
             }
             .onKeyPress(.leftArrow) {
                 navigation.moveLeft()
-                if let id = navigation.selection { proxy.scrollTo(id) }
+                if let id = navigation.singleSelection { proxy.scrollTo(id) }
                 return .handled
             }
         }

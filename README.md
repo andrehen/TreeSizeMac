@@ -19,7 +19,7 @@ Na barra de menus, abra **Idioma** (ou **Language**) e escolha **Português (Bra
 
 ### Simular a exclusão de arquivos e pastas
 
-Clique com o botão direito em um item e escolha **Marcar como excluído**. O ícone fica vermelho e o nome aparece riscado. A faixa de simulação soma os tamanhos dos itens marcados. O total original da análise permanece visível.
+Selecione um item ou use **⌘ + clique** para selecionar vários. Clique com o botão direito em um dos itens selecionados e escolha **Marcar como excluído**. Se alguns já estiverem marcados, a ação marca apenas os restantes. Os ícones ficam vermelhos e os nomes aparecem riscados. A faixa de simulação soma os tamanhos dos itens marcados. O total original da análise permanece visível.
 
 Marcar uma pasta inclui todo o conteúdo dela. Um arquivo marcado dentro dessa pasta entra na soma uma única vez e mantém sua marcação individual quando você desmarca a pasta. Use **Desmarcar como excluído** no menu do item ou **Limpar marcações** para zerar a simulação.
 

@@ -30,13 +30,33 @@ struct ExplorerNavigation {
         row.inheritsDeletion || marks[row.id] != nil
     }
 
-    mutating func toggleDeletion(_ id: DiskItem.ID) {
-        guard let index = rows.firstIndex(where: { $0.id == id }), !rows[index].inheritsDeletion else { return }
-        if marks.removeValue(forKey: id) == nil {
-            guard let path = path(to: index) else { return }
-            marks[id] = Mark(bytes: rows[index].item.bytes, ancestors: path.dropFirst().map(\.id))
+    enum DeletionAction { case mark, unmark, inherited }
+
+    func deletionAction(for ids: Set<DiskItem.ID>) -> DeletionAction {
+        var action = DeletionAction.inherited
+        for row in rows where ids.contains(row.id) && !row.inheritsDeletion {
+            if marks[row.id] == nil { return .mark }
+            action = .unmark
         }
-        if rows[index].expanded { updateInheritedMarks() }
+        return action
+    }
+
+    mutating func apply(_ action: DeletionAction, to ids: Set<DiskItem.ID>) {
+        guard action != .inherited else { return }
+        if action == .unmark {
+            // Keep individual marks covered by a folder outside the selection.
+            let removable = ids.filter { id in
+                guard let mark = marks[id] else { return false }
+                return !mark.ancestors.contains { marks[$0] != nil && !ids.contains($0) }
+            }
+            for id in removable { marks.removeValue(forKey: id) }
+        } else {
+            Self.visitPaths(in: rows, for: ids) { row, parents in
+                guard !row.inheritsDeletion else { return }
+                marks[row.id] = Mark(bytes: row.item.bytes, ancestors: parents.map(\.id))
+            }
+        }
+        updateInheritedMarks()
     }
 
     mutating func clearMarks() {
@@ -58,12 +78,13 @@ struct ExplorerNavigation {
     private(set) var column: SortColumn = .bytes
     private(set) var descending = true
     private(set) var rows: [Row]
-    var selection: DiskItem.ID?
+    var selection: Set<DiskItem.ID>
+    var singleSelection: DiskItem.ID? { selection.count == 1 ? selection.first : nil }
 
     init(items: [DiskItem]) {
         roots = items
         rows = items.map { Row(item: $0, depth: 0) }
-        selection = items.first?.id
+        selection = Set(items.prefix(1).map(\.id))
     }
 
     // The scanner already orders siblings by size descending, then name.
@@ -102,29 +123,34 @@ struct ExplorerNavigation {
         if hasMarks { updateInheritedMarks() }
     }
 
-    // Resolve paths only on demand so large scans don't store a URL per item.
-    func url(for id: DiskItem.ID, under root: URL) -> URL? {
-        guard let index = rows.firstIndex(where: { $0.id == id }) else { return nil }
-        return path(to: index)?.reversed().reduce(root) { url, item in
-            url.appendingPathComponent(item.name, isDirectory: item.children != nil)
+    // Visible rows are in preorder. Track the current branch once per batch.
+    private static func visitPaths(in rows: [Row], for ids: Set<DiskItem.ID>,
+                                   visit: (Row, [DiskItem]) -> Void) {
+        var parents: [DiskItem] = []
+        var remaining = ids.count
+        for row in rows {
+            parents.removeLast(parents.count - row.depth)
+            if ids.contains(row.id) {
+                visit(row, parents)
+                remaining -= 1
+                if remaining == 0 { break }
+            }
+            if row.expanded { parents.append(row.item) }
         }
     }
 
-    private func path(to start: Int) -> [DiskItem]? {
-        var index = start
-        var path = [rows[index].item]
-        while rows[index].depth > 0 {
-            let depth = rows[index].depth
-            guard let parent = rows[..<index].lastIndex(where: { $0.depth < depth }) else { return nil }
-            path.append(rows[parent].item)
-            index = parent
+    func urls(for ids: Set<DiskItem.ID>, under root: URL) -> [URL] {
+        var urls: [URL] = []
+        Self.visitPaths(in: rows, for: ids) { row, parents in
+            let directory = parents.reduce(root) { $0.appendingPathComponent($1.name, isDirectory: true) }
+            urls.append(directory.appendingPathComponent(row.item.name, isDirectory: row.item.children != nil))
         }
-        return path
+        return urls
     }
 
     mutating func toggle(_ id: DiskItem.ID) {
         guard let index = rows.firstIndex(where: { $0.id == id }), rows[index].expandable else { return }
-        selection = id
+        selection = [id]
         let depth = rows[index].depth
         if rows[index].expanded {
             let end = rows[(index + 1)...].firstIndex { $0.depth <= depth } ?? rows.endIndex
@@ -139,21 +165,21 @@ struct ExplorerNavigation {
     }
 
     mutating func moveRight() {
-        guard let index = rows.firstIndex(where: { $0.id == selection }) else { return }
+        guard let id = singleSelection, let index = rows.firstIndex(where: { $0.id == id }) else { return }
         if rows[index].expanded {
-            selection = rows[index + 1].id
+            selection = [rows[index + 1].id]
         } else {
             toggle(rows[index].id)
         }
     }
 
     mutating func moveLeft() {
-        guard let index = rows.firstIndex(where: { $0.id == selection }) else { return }
+        guard let id = singleSelection, let index = rows.firstIndex(where: { $0.id == id }) else { return }
         let row = rows[index]
         if row.expanded {
             toggle(row.id)
         } else if let parent = rows[..<index].last(where: { $0.depth < row.depth }) {
-            selection = parent.id
+            selection = [parent.id]
         }
     }
 }
