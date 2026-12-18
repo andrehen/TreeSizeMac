@@ -1,4 +1,43 @@
 import Foundation
+import os
+
+nonisolated struct ScanExclusions: Sendable {
+    let skipCloudStorage: Bool
+    private let paths: Set<String>
+    private let names: Set<String>
+
+    init(skipCloudStorage: Bool = true, paths: [String] = []) {
+        self.skipCloudStorage = skipCloudStorage
+        self.paths = Set(paths.map(Self.key))
+        names = Set(paths.map { ($0 as NSString).lastPathComponent })
+    }
+
+    // The macOS enumerator may expand /var, /tmp and /etc to /private/…
+    // Avoid resolving symlinks on potentially unresponsive providers.
+    private static func key(_ path: String) -> String {
+        for prefix in ["/private/var", "/private/tmp", "/private/etc"] {
+            if path == prefix || path.hasPrefix(prefix + "/") {
+                return String(path.dropFirst("/private".count))
+            }
+        }
+        return path
+    }
+
+    func reason(for url: URL, name: String, parent: String?) -> String? {
+        if skipCloudStorage && name == "CloudStorage" && parent == "Library" {
+            return "cloudStorage"
+        }
+        // Avoid constructing full paths for unrelated directories.
+        return names.contains(name) && paths.contains(Self.key(url.path)) ? "custom" : nil
+    }
+}
+
+// Sampled by the UI independently of the worker's throttled progress callbacks.
+nonisolated final class ScanLocation: Sendable {
+    private let folder = OSAllocatedUnfairLock<URL?>(initialState: nil)
+    var current: URL? { folder.withLock { $0 } }
+    func enter(_ url: URL) { folder.withLock { $0 = url } }
+}
 
 nonisolated final class DiskItem: Identifiable, Sendable {
     let name: String
@@ -41,7 +80,7 @@ nonisolated struct ScanResult: Sendable {
     let totals: ScanProgress
     let duration: Duration
     let failures: [ReadFailure]
-    let skippedCloudFolders: [URL]
+    let skippedFolders: [URL]
 }
 
 nonisolated final class DiskScanner {
@@ -73,10 +112,11 @@ nonisolated final class DiskScanner {
     }
 
     static func scan(
-        _ url: URL, includeCloudStorage: Bool = false,
+        _ url: URL, exclusions: ScanExclusions = ScanExclusions(), location: ScanLocation? = nil,
         diagnostics: ScanDiagnostics? = nil, progress: (ScanProgress) -> Void
     ) throws -> ScanResult {
         try Task.checkCancellation()
+        location?.enter(url)
         let started = ContinuousClock.now
         diagnostics?.begin("securityScope", url)
         let scoped = url.startAccessingSecurityScopedResource()
@@ -100,7 +140,7 @@ nonisolated final class DiskScanner {
 
         var stack = [Folder(url: url, name: url.lastPathComponent)]
         var links = Set<AnyHashable>()
-        var skippedCloudFolders: [URL] = []
+        var skippedFolders: [URL] = []
         var totals = ScanProgress()
         var nextUpdate = ContinuousClock.now
         // Depth-first enumeration lets us finalize each directory exactly once.
@@ -110,11 +150,13 @@ nonisolated final class DiskScanner {
             let done = try autoreleasepool {
                 diagnostics?.begin("nextObject", lastKnown)
                 guard let entry = entries.nextObject() as? URL else { return true }
+                try Task.checkCancellation()
                 lastKnown = entry
                 while stack.count > entries.level {
                     var folder = stack.removeLast()
                     diagnostics?.begin("folder.finish", folder.url)
                     try stack[stack.count - 1].append(folder.finish())
+                    location?.enter(stack[stack.count - 1].url)
                 }
                 do {
                     diagnostics?.begin("resourceValues", entry)
@@ -122,13 +164,14 @@ nonisolated final class DiskScanner {
                     if values.isDirectory == true && values.isSymbolicLink != true {
                         let name = entry.lastPathComponent
                         // Only filter descendants. An explicitly selected root is always scanned.
-                        if !includeCloudStorage, name == "CloudStorage", stack.last?.name == "Library" {
+                        if let reason = exclusions.reason(for: entry, name: name, parent: stack.last?.name) {
                             diagnostics?.begin("skipDescendants", entry)
                             entries.skipDescendants()
-                            skippedCloudFolders.append(entry)
-                            diagnostics?.skippedCloudFolder(entry)
+                            skippedFolders.append(entry)
+                            diagnostics?.skippedFolder(entry, reason: reason)
                             return false
                         }
+                        location?.enter(entry)
                         totals.folders += 1
                         stack.append(Folder(url: entry, name: name))
                     } else {
@@ -173,13 +216,15 @@ nonisolated final class DiskScanner {
         if let error = errors.rootError { throw error }
         while stack.count > 1 {
             var folder = stack.removeLast()
+            location?.enter(folder.url)
             diagnostics?.begin("folder.finish", folder.url)
             try stack[stack.count - 1].append(folder.finish())
         }
+        location?.enter(url)
         diagnostics?.begin("folder.finish", url)
         let root = try stack[0].finish()
         diagnostics?.begin("cleanup", url)
         return ScanResult(root: root, totals: totals, duration: started.duration(to: .now),
-                          failures: errors.failures, skippedCloudFolders: skippedCloudFolders)
+                          failures: errors.failures, skippedFolders: skippedFolders)
     }
 }

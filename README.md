@@ -15,13 +15,17 @@ O aplicativo é escrito em Swift e SwiftUI. A análise acontece localmente, com 
 3. Clique em **Arquivos** para identificar pastas com muitos arquivos pequenos, como `node_modules`. Clique em **Ocupado** para voltar à ordenação por tamanho. Um segundo clique na mesma coluna inverte a ordem.
 4. Clique com o botão direito em um item e escolha **Mostrar no Finder** para localizá-lo.
 
-### Armazenamento em nuvem
+### Exclusões e cancelamento
 
-Por padrão, o scanner ignora qualquer pasta chamada `CloudStorage` diretamente dentro de uma pasta `Library`. Isso evita entrar em provedores como o Dropbox ao analisar a pasta de usuário. A regra também vale para cópias dessa estrutura em outros volumes. A pasta `Library/Mobile Documents` continua incluída.
+Abra **Exclusões…** na barra de ferramentas. A regra padrão ignora `Library/CloudStorage` em qualquer volume e mantém `Library/Mobile Documents` na análise. Desative a regra para incluir provedores como Dropbox ou para excluir apenas um deles pelo caminho completo.
 
-Quando houver exclusões, o aplicativo mostra **Total parcial**. Clique em **Pastas de nuvem ignoradas** para consultar os caminhos. A contagem e o tamanho excluem essas pastas e todo o conteúdo delas, inclusive arquivos disponíveis localmente. As exclusões aparecem separadas das falhas de leitura.
+Use **Adicionar pastas…** para escolher uma ou mais pastas. O botão de menos remove uma exclusão. As preferências ficam salvas neste Mac e valem a partir da próxima análise. Pastas de mesmo nome em outros caminhos continuam incluídas. Selecionar diretamente uma pasta excluída permite analisá-la. Nenhum arquivo é apagado.
 
-Para incluir essas pastas, marque **Incluir armazenamento em nuvem** na barra de ferramentas e inicie uma nova análise. A opção vale para as próximas análises da janela. Também é possível selecionar diretamente `CloudStorage` ou uma subpasta, como `Dropbox`, mesmo com a opção desmarcada. Nesses casos, a análise pode voltar a aguardar a resposta do provedor.
+Quando houver exclusões, o aplicativo mostra **Total parcial**. Clique em **Pastas ignoradas** para consultar os caminhos. A contagem e o tamanho excluem essas pastas e todo o conteúdo delas, inclusive arquivos disponíveis localmente. As exclusões aparecem separadas das falhas de leitura.
+
+Após 10 segundos sem atualização, a interface mostra a **Última pasta conhecida**, o tempo de espera e, em Debug, a última operação registrada. Esses detalhes desaparecem quando a análise volta a avançar. A pasta exibida é uma pista. O sistema pode estar aguardando o próximo item. Abra **Exclusões…** para adicionar a pasta sugerida sem precisar navegar até ela.
+
+**Cancelar** solicita a interrupção. Se o macOS estiver aguardando uma leitura síncrona, a tarefa pode continuar pendente até a chamada retornar. O aviso permanece enquanto houver tarefas pendentes, inclusive durante outra análise. Para encerrar todas as tarefas do aplicativo, saia com **⌘Q**.
 
 ### Exemplo de resultado
 
@@ -95,7 +99,7 @@ Quando a contagem parar, aguarde 15 segundos, clique em **Cancelar** e mantenha 
 
 Abra `scan.log`. Ao atingir cerca de 2 MiB, o arquivo passa a ser `scan.previous.log`, substituindo a cópia anterior. **Os arquivos contêm caminhos completos em texto simples.** Oculte nomes pessoais antes de compartilhar.
 
-- `SKIPPED reason=cloudStorage` registra o caminho de cada pasta de nuvem ignorada.
+- `SKIPPED reason=cloudStorage` identifica a regra padrão e `SKIPPED reason=custom` identifica uma exclusão por caminho.
 - `STALLED` indica que a mesma etapa está ativa há pelo menos 10 segundos. Em `nextObject`, `lastKnown` é o último item retornado ou a raiz inicial. O próximo item ainda é desconhecido.
 - `CANCEL_REQUESTED` marca o pedido de cancelamento. `cancelPending` mostra há quanto tempo a tarefa ainda não retornou. Procure `WORKER_EXIT` com o mesmo UUID para confirmar o fim.
 - `mainReplyAge` mede os segundos desde a última resposta da fila principal. Cerca de 5 segundos é habitual. `peakRSSMiB` é o pico de memória residente do processo desde a abertura do app.

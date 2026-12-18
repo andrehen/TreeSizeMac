@@ -7,7 +7,15 @@ struct ContentView: View {
     @State private var progress = ScanProgress()
     @State private var result: ScanResult?
     @State private var failure: String?
-    @State private var includeCloudStorage = false
+    @AppStorage("skipCloudStorage") private var skipCloudStorage = true
+    @State private var paths = UserDefaults.standard.stringArray(forKey: "excludedFolders") ?? []
+    @State private var showingExclusions = false
+    @State private var scanLocation = ScanLocation()
+    @State private var diagnostics: ScanDiagnostics?
+    @State private var pending: Set<UUID> = []
+    @State private var cancelledFolder: URL?
+    @State private var activeWorker: UUID?
+    @State private var lastProgress = Date.now
     @State private var showingSkipped = false
     @State private var showingFailures = false
 
@@ -17,16 +25,50 @@ struct ContentView: View {
                 summary(location)
                 Divider()
             }
-            if request != nil {
+            if !pending.isEmpty {
+                Label("Cancelamento solicitado. Leituras ainda em andamento: \(pending.count)",
+                      systemImage: "clock")
+                    .foregroundStyle(.secondary).padding(8)
+            }
+            if let token = request {
                 VStack(spacing: 16) {
                     ProgressView()
                     Text("Analisando arquivos…").font(.headline)
-                    Button("Cancelar") { request = nil }
-                        .keyboardShortcut(.cancelAction)
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let seconds = Int(context.date.timeIntervalSince(lastProgress))
+                        if seconds >= 10 {
+                            VStack(spacing: 6) {
+                                Text("Última pasta conhecida").foregroundStyle(.secondary)
+                                Text(verbatim: scanLocation.current?.path ?? location?.path ?? "")
+                                    .textSelection(.enabled).multilineTextAlignment(.center)
+                                Text("Sem atualização há \(seconds) s").foregroundStyle(.orange)
+                                if let operation = diagnostics?.operation {
+                                    Text(verbatim: operation).font(.caption.monospaced())
+                                }
+                                Text("A pasta exibida pode ser apenas a última que respondeu.")
+                                    .font(.caption)
+                            }
+                            .padding(.horizontal)
+                        }
+                    }
+                    Button("Cancelar") {
+                        cancelledFolder = scanLocation.current
+                        if activeWorker == token { pending.insert(token) }
+                        request = nil
+                    }
+                    .keyboardShortcut(.cancelAction)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let result, let location {
                 explorer(result, at: location)
+            } else if let location, !pending.isEmpty && failure == nil {
+                VStack(spacing: 14) {
+                    Text("Aguardando o fim da leitura…").font(.headline)
+                    Text(verbatim: cancelledFolder?.path ?? location.path).textSelection(.enabled)
+                    Button("Gerenciar exclusões…") { showingExclusions = true }
+                }
+                .padding()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let location {
                 ContentUnavailableView {
                     Label(failure == nil ? "Análise cancelada" : "Falha na leitura",
@@ -48,29 +90,41 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 660, minHeight: 420)
+        .onChange(of: paths) { _, value in
+            UserDefaults.standard.set(value, forKey: "excludedFolders")
+        }
+        .sheet(isPresented: $showingExclusions) {
+            let current = cancelledFolder ?? scanLocation.current
+            ExclusionsView(skipCloudStorage: $skipCloudStorage, paths: $paths,
+                           suggested: result == nil && current?.path != location?.path ? current : nil)
+        }
         .toolbar {
-            Toggle("Incluir armazenamento em nuvem", isOn: $includeCloudStorage)
-                .toggleStyle(.checkbox)
-                .disabled(request != nil)
-                .help("Inclui Library/CloudStorage na próxima análise. Provedores de nuvem podem demorar a responder.")
+            Button("Exclusões…") { showingExclusions = true }
             if let location, request == nil {
                 Button("Analisar novamente", systemImage: "arrow.clockwise") { start(location) }
                     .keyboardShortcut("r")
             }
             Button("Escolher pasta ou unidade", systemImage: "folder", action: choose)
                 .keyboardShortcut("o")
+                .disabled(request != nil)
         }
         .task(id: request) {
-            guard let token = request, let location else { return }
+            guard let token = request, let location, !Task.isCancelled else { return }
+            activeWorker = token
             let update: @MainActor @Sendable (ScanProgress) -> Void = { value in
-                if request == token { progress = value }
+                if request == token {
+                    progress = value
+                    lastProgress = .now
+                }
             }
             let diagnostics = ScanDiagnostics.start(location, id: token)
-            let includeCloud = includeCloudStorage
+            self.diagnostics = diagnostics
+            let tracker = scanLocation
+            let exclusions = ScanExclusions(skipCloudStorage: skipCloudStorage, paths: paths)
             let worker = Task.detached(priority: .userInitiated) {
                 do {
                     let result = try DiskScanner.scan(
-                        location, includeCloudStorage: includeCloud, diagnostics: diagnostics
+                        location, exclusions: exclusions, location: tracker, diagnostics: diagnostics
                     ) { value in
                         Task { @MainActor in update(value) }
                     }
@@ -87,6 +141,8 @@ struct ContentView: View {
                 diagnostics?.cancelRequested()
                 worker.cancel()
             }
+            if activeWorker == token { activeWorker = nil }
+            pending.remove(token)
             guard request == token, !Task.isCancelled else { return }
             request = nil
             switch outcome {
@@ -113,7 +169,12 @@ struct ContentView: View {
         progress = ScanProgress()
         result = nil
         failure = nil
-        request = UUID()
+        let token = UUID()
+        scanLocation = ScanLocation()
+        lastProgress = .now
+        cancelledFolder = nil
+        diagnostics = nil
+        request = token
     }
 
     private func summary(_ url: URL) -> some View {
@@ -127,7 +188,7 @@ struct ContentView: View {
             Spacer()
             VStack(alignment: .trailing) {
                 Text(formatBytes(progress.bytes)).font(.title2.bold()).monospacedDigit()
-                Text(request == nil && result?.skippedCloudFolders.isEmpty == true ? "Espaço ocupado" : "Total parcial")
+                Text(request == nil && result?.skippedFolders.isEmpty == true ? "Espaço ocupado" : "Total parcial")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -156,11 +217,11 @@ struct ContentView: View {
             }
         }
         .font(.callout).padding(8)
-        if !scan.skippedCloudFolders.isEmpty {
+        if !scan.skippedFolders.isEmpty {
             Button {
                 showingSkipped = true
             } label: {
-                Label("Pastas de nuvem ignoradas: \(scan.skippedCloudFolders.count)", systemImage: "cloud")
+                Label("Pastas ignoradas: \(scan.skippedFolders.count)", systemImage: "folder.badge.minus")
             }
             .buttonStyle(.link)
             .padding(.bottom, 8)
@@ -169,13 +230,13 @@ struct ContentView: View {
                     Text("Pastas excluídas do total").font(.headline)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 8) {
-                            ForEach(scan.skippedCloudFolders, id: \.self) { url in
+                            ForEach(scan.skippedFolders, id: \.self) { url in
                                 Text(verbatim: url.path).font(.body.monospaced()).textSelection(.enabled)
                             }
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(maxHeight: 140)
-                    Text("Para contar os arquivos locais dessas pastas, marque “Incluir armazenamento em nuvem” e analise novamente.")
+                    Text("Para incluir essas pastas, ajuste as exclusões e analise novamente.")
                 }
                 .padding()
                 .frame(width: 420)
@@ -184,8 +245,8 @@ struct ContentView: View {
         if let children = scan.root.children, !children.isEmpty {
             ExplorerList(items: children, total: scan.root.bytes, rootURL: rootURL)
                 .id(scan.root.id)
-        } else if !scan.skippedCloudFolders.isEmpty {
-            ContentUnavailableView("Nenhum item incluído na análise", systemImage: "cloud")
+        } else if !scan.skippedFolders.isEmpty {
+            ContentUnavailableView("Nenhum item incluído na análise", systemImage: "folder.badge.minus")
         } else {
             ContentUnavailableView(scan.failures.isEmpty ? "Pasta vazia" : "Nenhum item legível",
                                    systemImage: "folder")

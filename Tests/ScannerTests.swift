@@ -78,21 +78,33 @@ struct ScannerTests {
         }
         let partial = try DiskScanner.scan(home, diagnostics: diagnostics) { _ in }
         diagnostics.finish("completed")
-        let paths = partial.skippedCloudFolders.map { $0.resolvingSymlinksInPath().path }
+        let paths = partial.skippedFolders.map { $0.resolvingSymlinksInPath().path }
         precondition(paths == [cloud.resolvingSymlinksInPath().path])
         precondition(lines.withLock { $0.contains { $0.contains("SKIPPED reason=cloudStorage") && $0.contains(paths[0]) } })
         precondition(partial.failures.isEmpty && partial.totals.files == 2 && partial.totals.folders == 3)
         let children = partial.root.children?.first { $0.name == "Library" }?.children
         precondition(children?.map(\.name) == ["Mobile Documents"])
 
-        let full = try DiskScanner.scan(home, includeCloudStorage: true) { _ in }
-        precondition(full.skippedCloudFolders.isEmpty && full.totals.files == 3 && full.totals.folders == 5)
+        let full = try DiskScanner.scan(home, exclusions: ScanExclusions(skipCloudStorage: false)) { _ in }
+        precondition(full.skippedFolders.isEmpty && full.totals.files == 3 && full.totals.folders == 5)
         for selected in [cloud, dropbox] {
             let direct = try DiskScanner.scan(selected) { _ in }
-            precondition(direct.skippedCloudFolders.isEmpty && direct.totals.files == 1)
+            precondition(direct.skippedFolders.isEmpty && direct.totals.files == 1)
             precondition(full.root.bytes == partial.root.bytes + direct.root.bytes)
         }
+        let other = home.appendingPathComponent("Backups/Dropbox")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        try Data([1]).write(to: other.appendingPathComponent("other"))
+        let custom = ScanExclusions(skipCloudStorage: false, paths: [dropbox.resolvingSymlinksInPath().path])
+        let tracker = ScanLocation()
+        let filtered = try DiskScanner.scan(home, exclusions: custom, location: tracker) { _ in
+            precondition(tracker.current != nil)
+        }
+        precondition(filtered.skippedFolders.map { $0.resolvingSymlinksInPath().path } == [dropbox.resolvingSymlinksInPath().path])
+        precondition(filtered.failures.isEmpty && filtered.totals.files == 3)
+        let explicit = try DiskScanner.scan(dropbox, exclusions: custom) { _ in }
+        precondition(explicit.skippedFolders.isEmpty && explicit.totals.files == 1)
         let fromLibrary = try DiskScanner.scan(library) { _ in }
-        precondition(fromLibrary.skippedCloudFolders.count == 1 && fromLibrary.totals.files == 1)
+        precondition(fromLibrary.skippedFolders.count == 1 && fromLibrary.totals.files == 1)
     }
 }
