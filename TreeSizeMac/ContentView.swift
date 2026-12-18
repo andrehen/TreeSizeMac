@@ -27,32 +27,32 @@ struct ContentView: View {
                 Divider()
             }
             if !pending.isEmpty {
-                Label("Cancelamento solicitado. Leituras ainda em andamento: \(pending.count)",
+                Label(.scanCancellationPending(pending.count),
                       systemImage: "clock")
                     .foregroundStyle(.secondary).padding(8)
             }
             if let token = request {
                 VStack(spacing: 16) {
                     ProgressView()
-                    Text("Analisando arquivos…").font(.headline)
+                    Text(.scanInProgress).font(.headline)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let seconds = Int(context.date.timeIntervalSince(lastProgress))
                         if seconds >= 10 {
                             VStack(spacing: 6) {
-                                Text("Última pasta conhecida").foregroundStyle(.secondary)
+                                Text(.scanLastKnownFolder).foregroundStyle(.secondary)
                                 Text(verbatim: scanLocation.current?.path ?? location?.path ?? "")
                                     .textSelection(.enabled).multilineTextAlignment(.center)
-                                Text("Sem atualização há \(seconds) s").foregroundStyle(.orange)
+                                Text(.scanSecondsWithoutUpdate(seconds)).foregroundStyle(.orange)
                                 if let operation = diagnostics?.operation {
                                     Text(verbatim: operation).font(.caption.monospaced())
                                 }
-                                Text("A pasta exibida pode ser apenas a última que respondeu.")
+                                Text(.scanLastFolderHint)
                                     .font(.caption)
                             }
                             .padding(.horizontal)
                         }
                     }
-                    Button("Cancelar") {
+                    Button(.commonCancel) {
                         cancelledFolder = scanLocation.current
                         if activeWorker == token { pending.insert(token) }
                         request = nil
@@ -64,28 +64,28 @@ struct ContentView: View {
                 explorer(result, at: location)
             } else if let location, !pending.isEmpty && failure == nil {
                 VStack(spacing: 14) {
-                    Text("Aguardando o fim da leitura…").font(.headline)
+                    Text(.scanWaitingForCancellation).font(.headline)
                     Text(verbatim: cancelledFolder?.path ?? location.path).textSelection(.enabled)
-                    Button("Gerenciar exclusões…") { showingExclusions = true }
+                    Button(.exclusionsManage) { showingExclusions = true }
                 }
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let location {
                 ContentUnavailableView {
-                    Label(failure == nil ? "Análise cancelada" : "Falha na leitura",
+                    Label(failure == nil ? .scanCancelled : .scanReadError,
                           systemImage: failure == nil ? "stop.circle" : "exclamationmark.triangle")
                 } description: {
                     if let failure { Text(failure) }
                 } actions: {
-                    Button("Tentar novamente") { start(location) }
+                    Button(.scanRetry) { start(location) }
                 }
             } else {
                 ContentUnavailableView {
-                    Label("Uso do disco", systemImage: "internaldrive")
+                    Label(.welcomeTitle, systemImage: "internaldrive")
                 } description: {
-                    Text("Escolha uma pasta ou unidade para descobrir o que ocupa mais espaço.")
+                    Text(.welcomeDescription)
                 } actions: {
-                    Button("Escolher pasta ou unidade…", action: choose)
+                    Button(.welcomeChooseFolder, action: choose)
                         .buttonStyle(.borderedProminent)
                 }
             }
@@ -101,12 +101,12 @@ struct ContentView: View {
                 .modifier(PresentationLanguage())
         }
         .toolbar {
-            Button("Exclusões…") { showingExclusions = true }
+            Button(.toolbarExclusions) { showingExclusions = true }
             if let location, request == nil {
-                Button("Analisar novamente", systemImage: "arrow.clockwise") { start(location) }
+                Button(.scanRescan, systemImage: "arrow.clockwise") { start(location) }
                     .keyboardShortcut("r")
             }
-            Button("Escolher pasta ou unidade", systemImage: "folder", action: choose)
+            Button(.toolbarChooseFolder, systemImage: "folder", action: choose)
                 .keyboardShortcut("o")
                 .disabled(request != nil)
         }
@@ -161,8 +161,8 @@ struct ContentView: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = locale.appString("Analisar")
-        panel.message = locale.appString("Selecione uma pasta ou unidade")
+        panel.prompt = locale.appString(.scanStart)
+        panel.message = locale.appString(.scanPanelMessage)
         if panel.runModal() == .OK, let url = panel.url { start(url) }
     }
 
@@ -184,13 +184,13 @@ struct ContentView: View {
             Image(systemName: "folder.fill").font(.largeTitle).foregroundStyle(.blue)
             VStack(alignment: .leading, spacing: 4) {
                 Text(url.path).font(.headline).lineLimit(1).truncationMode(.middle)
-                Text("Pastas: \(progress.folders) · Arquivos: \(progress.files)")
+                Text(.summaryCounts(progress.folders, progress.files))
                     .foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing) {
                 Text(progress.bytes, format: .byteCount(style: .file, spellsOutZero: false)).font(.title2.bold()).monospacedDigit()
-                Text(request == nil && result?.skippedFolders.isEmpty == true ? "Espaço ocupado" : "Total parcial")
+                Text(request == nil && result?.skippedFolders.isEmpty == true ? .summarySpaceUsed : .summaryPartialTotal)
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -202,12 +202,12 @@ struct ContentView: View {
             .units(allowed: [.hours, .minutes, .seconds, .milliseconds], width: .abbreviated, maximumUnitCount: 2).locale(locale)
         )
         HStack(spacing: 16) {
-            Label("Tempo de leitura: \(elapsed)", systemImage: "clock")
+            Label(.summaryDuration(elapsed), systemImage: "clock")
             if !scan.failures.isEmpty {
                 Button {
                     showingFailures = true
                 } label: {
-                    Label("Falhas de leitura: \(scan.failures.count)", systemImage: "exclamationmark.triangle")
+                    Label(.summaryReadErrors(scan.failures.count), systemImage: "exclamationmark.triangle")
                 }
                 .buttonStyle(.link)
                 .sheet(isPresented: $showingFailures) {
@@ -216,7 +216,7 @@ struct ContentView: View {
                 }
             }
             if !scan.failures.isEmpty || progress.estimates > 0 {
-                Text("Tamanhos estimados: \(progress.estimates)")
+                Text(.summaryEstimatedSizes(progress.estimates))
             }
         }
         .font(.callout).padding(8)
@@ -224,13 +224,13 @@ struct ContentView: View {
             Button {
                 showingSkipped = true
             } label: {
-                Label("Pastas ignoradas: \(scan.skippedFolders.count)", systemImage: "folder.badge.minus")
+                Label(.summarySkippedFolders(scan.skippedFolders.count), systemImage: "folder.badge.minus")
             }
             .buttonStyle(.link)
             .padding(.bottom, 8)
             .popover(isPresented: $showingSkipped) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Pastas excluídas do total").font(.headline)
+                    Text(.exclusionsSkippedTitle).font(.headline)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(scan.skippedFolders, id: \.self) { url in
@@ -239,7 +239,7 @@ struct ContentView: View {
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(maxHeight: 140)
-                    Text("Para incluir essas pastas, ajuste as exclusões e analise novamente.")
+                    Text(.exclusionsRescanHint)
                 }
                 .padding()
                 .frame(width: 420)
@@ -250,9 +250,9 @@ struct ContentView: View {
             ExplorerList(items: children, total: scan.root.bytes, rootURL: rootURL)
                 .id(scan.root.id)
         } else if !scan.skippedFolders.isEmpty {
-            ContentUnavailableView("Nenhum item incluído na análise", systemImage: "folder.badge.minus")
+            ContentUnavailableView(.scanNoItemsIncluded, systemImage: "folder.badge.minus")
         } else {
-            ContentUnavailableView(scan.failures.isEmpty ? "Pasta vazia" : "Nenhum item legível",
+            ContentUnavailableView(scan.failures.isEmpty ? .scanEmptyFolder : .scanNoReadableItems,
                                    systemImage: "folder")
         }
     }
@@ -264,7 +264,7 @@ private struct ReadFailuresView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Falhas de leitura (\(failures.count))").font(.title2.bold())
+            Text(.failuresTitle(failures.count)).font(.title2.bold())
             List(failures.indices, id: \.self) { index in
                 let failure = failures[index]
                 VStack(alignment: .leading, spacing: 4) {
@@ -272,14 +272,14 @@ private struct ReadFailuresView: View {
                     if let reason = failure.reason {
                         Text(verbatim: reason).foregroundStyle(.secondary)
                     } else {
-                        Text("Tamanho indisponível.").foregroundStyle(.secondary)
+                        Text(.failuresSizeUnavailable).foregroundStyle(.secondary)
                     }
                 }
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 6)
             }
-            Button("Fechar") { dismiss() }
+            Button(.commonClose) { dismiss() }
                 .keyboardShortcut(.defaultAction)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
@@ -301,7 +301,7 @@ private struct ExplorerList: View {
         self.total = total
     }
 
-    private func sortButton(_ title: LocalizedStringKey, column: ExplorerNavigation.SortColumn, width: CGFloat) -> some View {
+    private func sortButton(_ title: LocalizedStringResource, column: ExplorerNavigation.SortColumn, width: CGFloat) -> some View {
         let active = navigation.column == column
         return Button {
             navigation.sort(by: column)
@@ -317,18 +317,18 @@ private struct ExplorerList: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityValue(active ? (navigation.descending ? "Decrescente" : "Crescente") : "")
+        .accessibilityValue(active ? Text(navigation.descending ? .explorerDescending : .explorerAscending) : Text(verbatim: ""))
     }
 
     var body: some View {
         HStack {
-            Text("Nome")
+            Text(.explorerName)
             Spacer()
-            sortButton("Arquivos", column: .files, width: 88)
-                .help("Ordenar pelo total de arquivos na pasta e em todas as subpastas")
-            Text("Fração do total").frame(width: 190)
-            sortButton("Ocupado", column: .bytes, width: 105)
-                .help("Ordenar pelo espaço ocupado")
+            sortButton(.explorerFiles, column: .files, width: 88)
+                .help(.explorerSortByFiles)
+            Text(.explorerShareOfTotal).frame(width: 190)
+            sortButton(.explorerSpaceUsed, column: .bytes, width: 105)
+                .help(.explorerSortBySpace)
         }
         .font(.subheadline.bold()).foregroundStyle(.secondary)
         .padding(.horizontal, 24).padding(.vertical, 8)
@@ -349,7 +349,7 @@ private struct ExplorerList: View {
                             }
                             .buttonStyle(.plain)
                             .focusable(false)
-                            .accessibilityLabel(row.expanded ? "Recolher pasta" : "Expandir pasta")
+                            .accessibilityLabel(row.expanded ? .explorerCollapseFolder : .explorerExpandFolder)
                         } else {
                             Color.clear.frame(width: 18, height: 22)
                         }
@@ -360,7 +360,7 @@ private struct ExplorerList: View {
                 .contentShape(Rectangle())
                 .tag(row.id)
                 .contextMenu {
-                    Button("Mostrar no Finder", systemImage: "folder") {
+                    Button(.explorerShowInFinder, systemImage: "folder") {
                         guard let url = navigation.url(for: row.id, under: rootURL) else { return }
                         NSWorkspace.shared.activateFileViewerSelecting([url])
                     }
@@ -403,13 +403,13 @@ private struct DiskRow: View {
                 .foregroundStyle(.secondary).frame(width: 62, alignment: .trailing)
             Group {
                 if item.shared {
-                    Text("Já contado")
+                    Text(.explorerAlreadyCounted)
                 } else {
                     Text(item.bytes, format: .byteCount(style: .file, spellsOutZero: false))
                 }
             }
                 .frame(width: 105, alignment: .trailing)
-                .help(item.shared ? "Outro link para este arquivo já foi contado." : "\(item.bytes) bytes")
+                .help(item.shared ? .explorerSharedFileHint : .explorerByteCount(Int(item.bytes)))
         }
         .monospacedDigit().padding(.vertical, 3)
     }

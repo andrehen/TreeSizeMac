@@ -107,6 +107,12 @@ Abra `scan.log`. Ao atingir cerca de 2 MiB, o arquivo passa a ser `scan.previous
 - `mainReplyAge` mede os segundos desde a última resposta da fila principal. Cerca de 5 segundos é habitual. `peakRSSMiB` é o pico de memória residente do processo desde a abertura do app.
 - Se a espera persistir, pause no Xcode e execute `thread backtrace all` no LLDB para identificar a chamada em curso.
 
+### Localização
+
+Para adicionar um texto, crie uma chave semântica em [Localizable.xcstrings](TreeSizeMac/Localizable.xcstrings) e preencha os valores de `pt-BR` e `en-US`. Use o contexto seguido da finalidade, como em `scan.lastKnownFolder`. Para mudar apenas a redação, edite os valores e mantenha a chave.
+
+O Xcode gera os símbolos de `LocalizedStringResource` durante a compilação. Use `Text(.scanLastKnownFolder)` para um texto simples e `Text(.summaryCounts(progress.folders, progress.files))` para os dois contadores, nessa ordem. Nos painéis do AppKit, use `locale.appString(.scanStart)` para respeitar o idioma escolhido no aplicativo.
+
 ### Testes
 
 Execute os três programas de teste na raiz do repositório, com o Xcode instalado.

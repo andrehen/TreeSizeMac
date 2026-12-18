@@ -10,40 +10,40 @@ struct ExclusionsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Exclusões").font(.title2.bold())
-            Text("As regras valem para as próximas análises. Uma pasta selecionada diretamente sempre será analisada.")
+            Text(.exclusionsTitle).font(.title2.bold())
+            Text(.exclusionsDescription)
                 .foregroundStyle(.secondary)
             List {
-                Section("Regra padrão") {
-                    Toggle("Ignorar Library/CloudStorage em qualquer volume", isOn: $skipCloudStorage)
+                Section(.exclusionsDefaultRule) {
+                    Toggle(.exclusionsSkipCloudStorage, isOn: $skipCloudStorage)
                 }
-                Section("Pastas por caminho completo") {
+                Section(.exclusionsCustomFolders) {
                     if paths.isEmpty {
-                        Text("Nenhuma pasta adicionada").foregroundStyle(.secondary)
+                        Text(.exclusionsEmpty).foregroundStyle(.secondary)
                     }
                     ForEach(paths, id: \.self) { path in
                         HStack {
                             Text(verbatim: path).textSelection(.enabled)
                             Spacer()
                             Button { paths.removeAll { $0 == path } } label: {
-                                Label("Remover exclusão", systemImage: "minus.circle")
+                                Label(.exclusionsRemove, systemImage: "minus.circle")
                                     .labelStyle(.iconOnly)
                             }
                             .buttonStyle(.borderless)
-                            .help("Remover exclusão")
+                            .help(.exclusionsRemove)
                         }
                     }
                 }
             }
             if let path = suggested?.path, !paths.contains(path) {
-                Text("Última pasta conhecida").font(.headline)
+                Text(.scanLastKnownFolder).font(.headline)
                 Text(verbatim: path).textSelection(.enabled)
-                Button("Adicionar esta pasta às exclusões") { paths.append(path) }
+                Button(.exclusionsAddLastFolder) { paths.append(path) }
             }
             HStack {
-                Button("Adicionar pastas…", action: choose)
+                Button(.exclusionsAddFolders, action: choose)
                 Spacer()
-                Button("Concluído") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button(.commonDone) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
@@ -56,7 +56,7 @@ struct ExclusionsView: View {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.prompt = locale.appString("Excluir da análise")
+        panel.prompt = locale.appString(.exclusionsPanelAction)
         guard panel.runModal() == .OK else { return }
         for url in panel.urls where !paths.contains(url.path) {
             paths.append(url.path)

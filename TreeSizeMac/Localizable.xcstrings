@@ -1,201 +1,10 @@
 {
   "sourceLanguage": "pt-BR",
   "strings": {
-    "%lld bytes": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld bytes"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld bytes"
-          }
-        }
-      }
+    "TreeSizeMac": {
+      "shouldTranslate": false
     },
-    "A pasta exibida pode ser apenas a última que respondeu.": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This may simply be the last folder that responded."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A pasta exibida pode ser apenas a última que respondeu."
-          }
-        }
-      }
-    },
-    "Adicionar esta pasta às exclusões": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exclude This Folder"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar esta pasta às exclusões"
-          }
-        }
-      }
-    },
-    "Adicionar pastas…": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add Folders…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar pastas…"
-          }
-        }
-      }
-    },
-    "Aguardando o fim da leitura…": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for the scan to stop…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aguardando o fim da leitura…"
-          }
-        }
-      }
-    },
-    "Analisando arquivos…": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scanning files…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analisando arquivos…"
-          }
-        }
-      }
-    },
-    "Analisar": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analisar"
-          }
-        }
-      }
-    },
-    "Analisar novamente": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan Again"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analisar novamente"
-          }
-        }
-      }
-    },
-    "Análise cancelada": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan Canceled"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Análise cancelada"
-          }
-        }
-      }
-    },
-    "Arquivos": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Files"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arquivos"
-          }
-        }
-      }
-    },
-    "As regras valem para as próximas análises. Uma pasta selecionada diretamente sempre será analisada.": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These rules apply to future scans. Folders you select directly are always scanned."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As regras valem para as próximas análises. Uma pasta selecionada diretamente sempre será analisada."
-          }
-        }
-      }
-    },
-    "Cancelamento solicitado. Leituras ainda em andamento: %lld": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancellation requested. Scans still running: %lld"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelamento solicitado. Leituras ainda em andamento: %lld"
-          }
-        }
-      }
-    },
-    "Cancelar": {
+    "common.cancel": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -209,9 +18,27 @@
             "value": "Cancelar"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Concluído": {
+    "common.close": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "common.done": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -225,105 +52,129 @@
             "value": "Concluído"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Crescente": {
+    "exclusions.addFolders": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ascending"
+            "value": "Add Folders…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crescente"
+            "value": "Adicionar pastas…"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Decrescente": {
+    "exclusions.addLastFolder": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descending"
+            "value": "Exclude This Folder"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Decrescente"
+            "value": "Adicionar esta pasta às exclusões"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Escolha uma pasta ou unidade para descobrir o que ocupa mais espaço.": {
+    "exclusions.customFolders": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a folder or drive to see what takes up the most space."
+            "value": "Folders by Full Path"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha uma pasta ou unidade para descobrir o que ocupa mais espaço."
+            "value": "Pastas por caminho completo"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Escolher pasta ou unidade": {
+    "exclusions.defaultRule": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose Folder or Drive"
+            "value": "Default Rule"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolher pasta ou unidade"
+            "value": "Regra padrão"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Escolher pasta ou unidade…": {
+    "exclusions.description": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose Folder or Drive…"
+            "value": "These rules apply to future scans. Folders you select directly are always scanned."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolher pasta ou unidade…"
+            "value": "As regras valem para as próximas análises. Uma pasta selecionada diretamente sempre será analisada."
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Espaço ocupado": {
+    "exclusions.empty": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Space Used"
+            "value": "No folders added"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Espaço ocupado"
+            "value": "Nenhuma pasta adicionada"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Excluir da análise": {
+    "exclusions.manage": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Exclusions…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerenciar exclusões…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "exclusions.panelAction": {
       "extractionState": "manual",
       "localizations": {
         "en-US": {
@@ -340,168 +191,41 @@
         }
       }
     },
-    "Exclusões": {
+    "exclusions.remove": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exclusions"
+            "value": "Remove Exclusion"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exclusões"
+            "value": "Remover exclusão"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Exclusões…": {
+    "exclusions.rescanHint": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exclusions…"
+            "value": "To include these folders, adjust your exclusions and scan again."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exclusões…"
+            "value": "Para incluir essas pastas, ajuste as exclusões e analise novamente."
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Expandir pasta": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expand Folder"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expandir pasta"
-          }
-        }
-      }
-    },
-    "Falha na leitura": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read Error"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falha na leitura"
-          }
-        }
-      }
-    },
-    "Falhas de leitura (%lld)": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read Errors (%lld)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falhas de leitura (%lld)"
-          }
-        }
-      }
-    },
-    "Falhas de leitura: %lld": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read errors: %lld"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falhas de leitura: %lld"
-          }
-        }
-      }
-    },
-    "Fechar": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fechar"
-          }
-        }
-      }
-    },
-    "Fração do total": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share of Total"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fração do total"
-          }
-        }
-      }
-    },
-    "Gerenciar exclusões…": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manage Exclusions…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerenciar exclusões…"
-          }
-        }
-      }
-    },
-    "Idioma": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Language"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Idioma"
-          }
-        }
-      }
-    },
-    "Ignorar Library/CloudStorage em qualquer volume": {
+    "exclusions.skipCloudStorage": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -515,9 +239,44 @@
             "value": "Ignorar Library/CloudStorage em qualquer volume"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Já contado": {
+    "exclusions.skippedTitle": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders Excluded from the Total"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastas excluídas do total"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "exclusions.title": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclusions"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclusões"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "explorer.alreadyCounted": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -531,73 +290,112 @@
             "value": "Já contado"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Mostrar no Finder": {
+    "explorer.ascending": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show in Finder"
+            "value": "Ascending"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar no Finder"
+            "value": "Crescente"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Nenhum item incluído na análise": {
+    "explorer.byteCount": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "No items included in the scan"
+            "value": "%lld bytes"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum item incluído na análise"
+            "value": "%lld bytes"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Nenhum item legível": {
+    "explorer.collapseFolder": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "No readable items"
+            "value": "Collapse Folder"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum item legível"
+            "value": "Recolher pasta"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Nenhuma pasta adicionada": {
+    "explorer.descending": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders added"
+            "value": "Descending"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhuma pasta adicionada"
+            "value": "Decrescente"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "explorer.expandFolder": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand Folder"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandir pasta"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "explorer.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivos"
           }
         }
       }
     },
-    "Nome": {
+    "explorer.name": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -611,9 +409,95 @@
             "value": "Nome"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Ocupado": {
+    "explorer.shareOfTotal": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share of Total"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fração do total"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "explorer.sharedFileHint": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another link to this file has already been counted."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro link para este arquivo já foi contado."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "explorer.showInFinder": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar no Finder"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "explorer.sortByFiles": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort by the number of files in the folder and all its subfolders"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar pelo total de arquivos na pasta e em todas as subpastas"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "explorer.sortBySpace": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort by space used"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar pelo espaço ocupado"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "explorer.spaceUsed": {
       "extractionState": "manual",
       "localizations": {
         "en-US": {
@@ -630,71 +514,92 @@
         }
       }
     },
-    "Ordenar pelo espaço ocupado": {
+    "failures.sizeUnavailable": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sort by space used"
+            "value": "Size unavailable."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ordenar pelo espaço ocupado"
+            "value": "Tamanho indisponível."
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Ordenar pelo total de arquivos na pasta e em todas as subpastas": {
+    "failures.title": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sort by the number of files in the folder and all its subfolders"
+            "value": "Read Errors (%lld)"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ordenar pelo total de arquivos na pasta e em todas as subpastas"
+            "value": "Falhas de leitura (%lld)"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Outro link para este arquivo já foi contado.": {
+    "menu.language": {
+      "extractionState": "manual",
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Another link to this file has already been counted."
+            "value": "Language"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Outro link para este arquivo já foi contado."
+            "value": "Idioma"
           }
         }
       }
     },
-    "Para incluir essas pastas, ajuste as exclusões e analise novamente.": {
+    "scan.cancellationPending": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "To include these folders, adjust your exclusions and scan again."
+            "value": "Cancellation requested. Scans still running: %lld"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para incluir essas pastas, ajuste as exclusões e analise novamente."
+            "value": "Cancelamento solicitado. Leituras ainda em andamento: %lld"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Pasta vazia": {
+    "scan.cancelled": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan Canceled"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Análise cancelada"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "scan.emptyFolder": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -708,121 +613,95 @@
             "value": "Pasta vazia"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Pastas excluídas do total": {
+    "scan.inProgress": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folders Excluded from the Total"
+            "value": "Scanning files…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pastas excluídas do total"
+            "value": "Analisando arquivos…"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Pastas ignoradas: %lld": {
+    "scan.lastFolderHint": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skipped folders: %lld"
+            "value": "This may simply be the last folder that responded."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pastas ignoradas: %lld"
+            "value": "A pasta exibida pode ser apenas a última que respondeu."
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Pastas por caminho completo": {
+    "scan.lastKnownFolder": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folders by Full Path"
+            "value": "Last known folder"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pastas por caminho completo"
+            "value": "Última pasta conhecida"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Pastas: %lld · Arquivos: %lld": {
+    "scan.noItemsIncluded": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folders: %lld · Files: %lld"
+            "value": "No items included in the scan"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pastas: %lld · Arquivos: %lld"
+            "value": "Nenhum item incluído na análise"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Recolher pasta": {
+    "scan.noReadableItems": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collapse Folder"
+            "value": "No readable items"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recolher pasta"
+            "value": "Nenhum item legível"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Regra padrão": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default Rule"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regra padrão"
-          }
-        }
-      }
-    },
-    "Remover exclusão": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove Exclusion"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remover exclusão"
-          }
-        }
-      }
-    },
-    "Selecione uma pasta ou unidade": {
+    "scan.panelMessage": {
       "extractionState": "manual",
       "localizations": {
         "en-US": {
@@ -839,71 +718,41 @@
         }
       }
     },
-    "Sem atualização há %lld s": {
+    "scan.readError": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "No update for %lld s"
+            "value": "Read Error"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem atualização há %lld s"
+            "value": "Falha na leitura"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Tamanho indisponível.": {
+    "scan.rescan": {
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Size unavailable."
+            "value": "Scan Again"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tamanho indisponível."
+            "value": "Analisar novamente"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "Tamanhos estimados: %lld": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimated sizes: %lld"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tamanhos estimados: %lld"
-          }
-        }
-      }
-    },
-    "Tempo de leitura: %@": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan time: %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo de leitura: %@"
-          }
-        }
-      }
-    },
-    "Tentar novamente": {
+    "scan.retry": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -917,9 +766,112 @@
             "value": "Tentar novamente"
           }
         }
+      },
+      "extractionState": "manual"
+    },
+    "scan.secondsWithoutUpdate": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No update for %lld s"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem atualização há %lld s"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "scan.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analisar"
+          }
+        }
       }
     },
-    "Total parcial": {
+    "scan.waitingForCancellation": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the scan to stop…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando o fim da leitura…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "summary.counts": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders: %lld · Files: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastas: %lld · Arquivos: %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "summary.duration": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan time: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo de leitura: %@"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "summary.estimatedSizes": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated sizes: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamanhos estimados: %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "summary.partialTotal": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -933,12 +885,129 @@
             "value": "Total parcial"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
-    "TreeSizeMac": {
-      "shouldTranslate": false
+    "summary.readErrors": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read errors: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falhas de leitura: %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
-    "Uso do disco": {
+    "summary.skippedFolders": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped folders: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastas ignoradas: %lld"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "summary.spaceUsed": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Used"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espaço ocupado"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "toolbar.chooseFolder": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Folder or Drive"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher pasta ou unidade"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "toolbar.exclusions": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclusions…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclusões…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "welcome.chooseFolder": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Folder or Drive…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher pasta ou unidade…"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "welcome.description": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a folder or drive to see what takes up the most space."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha uma pasta ou unidade para descobrir o que ocupa mais espaço."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "welcome.title": {
       "localizations": {
         "en-US": {
           "stringUnit": {
@@ -952,23 +1021,8 @@
             "value": "Uso do disco"
           }
         }
-      }
-    },
-    "Última pasta conhecida": {
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last known folder"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Última pasta conhecida"
-          }
-        }
-      }
+      },
+      "extractionState": "manual"
     }
   },
   "version": "1.0"

@@ -19,8 +19,10 @@ enum AppLanguage: String, CaseIterable {
 
 extension Locale {
     // AppKit panels and menu titles don't inherit SwiftUI's locale.
-    func appString(_ key: String) -> String {
-        Bundle.main.localizedString(forKey: key, value: nil, table: nil, localizations: [language])
+    func appString(_ resource: LocalizedStringResource) -> String {
+        var localized = resource
+        localized.locale = self
+        return String(localized: localized)
     }
 }
 
@@ -44,7 +46,7 @@ struct TreeSizeMacApp: App {
         }
         .defaultSize(width: 920, height: 620)
         .commands {
-            CommandMenu(language.locale.appString("Idioma")) {
+            CommandMenu(language.locale.appString(.menuLanguage)) {
                 ForEach(AppLanguage.allCases, id: \.self) { option in
                     Toggle(option.name, isOn: Binding(
                         get: { language == option },
