@@ -41,6 +41,7 @@ nonisolated struct ScanResult: Sendable {
     let totals: ScanProgress
     let duration: Duration
     let failures: [ReadFailure]
+    let skippedCloudFolders: [URL]
 }
 
 nonisolated final class DiskScanner {
@@ -71,7 +72,10 @@ nonisolated final class DiskScanner {
         var rootError: Error?
     }
 
-    static func scan(_ url: URL, diagnostics: ScanDiagnostics? = nil, progress: (ScanProgress) -> Void) throws -> ScanResult {
+    static func scan(
+        _ url: URL, includeCloudStorage: Bool = false,
+        diagnostics: ScanDiagnostics? = nil, progress: (ScanProgress) -> Void
+    ) throws -> ScanResult {
         try Task.checkCancellation()
         let started = ContinuousClock.now
         diagnostics?.begin("securityScope", url)
@@ -96,6 +100,7 @@ nonisolated final class DiskScanner {
 
         var stack = [Folder(url: url, name: url.lastPathComponent)]
         var links = Set<AnyHashable>()
+        var skippedCloudFolders: [URL] = []
         var totals = ScanProgress()
         var nextUpdate = ContinuousClock.now
         // Depth-first enumeration lets us finalize each directory exactly once.
@@ -115,8 +120,17 @@ nonisolated final class DiskScanner {
                     diagnostics?.begin("resourceValues", entry)
                     let values = try entry.resourceValues(forKeys: keys)
                     if values.isDirectory == true && values.isSymbolicLink != true {
+                        let name = entry.lastPathComponent
+                        // Only filter descendants. An explicitly selected root is always scanned.
+                        if !includeCloudStorage, name == "CloudStorage", stack.last?.name == "Library" {
+                            diagnostics?.begin("skipDescendants", entry)
+                            entries.skipDescendants()
+                            skippedCloudFolders.append(entry)
+                            diagnostics?.skippedCloudFolder(entry)
+                            return false
+                        }
                         totals.folders += 1
-                        stack.append(Folder(url: entry, name: entry.lastPathComponent))
+                        stack.append(Folder(url: entry, name: name))
                     } else {
                         let allocated = values.totalFileAllocatedSize ?? values.fileAllocatedSize
                         guard let size = allocated ?? values.fileSize else {
@@ -166,6 +180,6 @@ nonisolated final class DiskScanner {
         let root = try stack[0].finish()
         diagnostics?.begin("cleanup", url)
         return ScanResult(root: root, totals: totals, duration: started.duration(to: .now),
-                          failures: errors.failures)
+                          failures: errors.failures, skippedCloudFolders: skippedCloudFolders)
     }
 }

@@ -1,5 +1,6 @@
 // swiftc -O TreeSizeMac/DiskScanner.swift TreeSizeMac/ScanDiagnostics.swift Tests/ScannerTests.swift -o /tmp/scan-tests && /tmp/scan-tests
 import Foundation
+import os
 
 @main
 struct ScannerTests {
@@ -56,6 +57,42 @@ struct ScannerTests {
             precondition(!partial.failures[0].reason.isEmpty)
             precondition(partial.totals.files == scan.totals.files)
         }
+        try testCloudStorage(in: root)
         print("Scanner tests passed")
+    }
+
+    private static func testCloudStorage(in root: URL) throws {
+        let home = root.appendingPathComponent("Users/test")
+        let library = home.appendingPathComponent("Library")
+        let cloud = library.appendingPathComponent("CloudStorage")
+        let dropbox = cloud.appendingPathComponent("Dropbox")
+        for folder in [dropbox, library.appendingPathComponent("Mobile Documents"),
+                       home.appendingPathComponent("CloudStorage")] {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data([1]).write(to: folder.appendingPathComponent("file"))
+        }
+
+        let lines = OSAllocatedUnfairLock(initialState: [String]())
+        let diagnostics = ScanDiagnostics(home, id: UUID()) { line in
+            lines.withLock { $0.append(line) }
+        }
+        let partial = try DiskScanner.scan(home, diagnostics: diagnostics) { _ in }
+        diagnostics.finish("completed")
+        let paths = partial.skippedCloudFolders.map { $0.resolvingSymlinksInPath().path }
+        precondition(paths == [cloud.resolvingSymlinksInPath().path])
+        precondition(lines.withLock { $0.contains { $0.contains("SKIPPED reason=cloudStorage") && $0.contains(paths[0]) } })
+        precondition(partial.failures.isEmpty && partial.totals.files == 2 && partial.totals.folders == 3)
+        let children = partial.root.children?.first { $0.name == "Library" }?.children
+        precondition(children?.map(\.name) == ["Mobile Documents"])
+
+        let full = try DiskScanner.scan(home, includeCloudStorage: true) { _ in }
+        precondition(full.skippedCloudFolders.isEmpty && full.totals.files == 3 && full.totals.folders == 5)
+        for selected in [cloud, dropbox] {
+            let direct = try DiskScanner.scan(selected) { _ in }
+            precondition(direct.skippedCloudFolders.isEmpty && direct.totals.files == 1)
+            precondition(full.root.bytes == partial.root.bytes + direct.root.bytes)
+        }
+        let fromLibrary = try DiskScanner.scan(library) { _ in }
+        precondition(fromLibrary.skippedCloudFolders.count == 1 && fromLibrary.totals.files == 1)
     }
 }

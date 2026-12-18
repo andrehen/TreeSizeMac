@@ -53,6 +53,10 @@ nonisolated final class ScanDiagnostics: Sendable {
         }
     }
 
+    func skippedCloudFolder(_ url: URL) {
+        emit("SKIPPED reason=cloudStorage path=\(url.path.debugDescription)")
+    }
+
     func cancelRequested() {
         state.withLock {
             guard !$0.finished else { return }

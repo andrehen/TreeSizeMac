@@ -15,6 +15,14 @@ O aplicativo é escrito em Swift e SwiftUI. A análise acontece localmente, com 
 3. Clique em **Arquivos** para identificar pastas com muitos arquivos pequenos, como `node_modules`. Clique em **Ocupado** para voltar à ordenação por tamanho. Um segundo clique na mesma coluna inverte a ordem.
 4. Clique com o botão direito em um item e escolha **Mostrar no Finder** para localizá-lo.
 
+### Armazenamento em nuvem
+
+Por padrão, o scanner ignora qualquer pasta chamada `CloudStorage` diretamente dentro de uma pasta `Library`. Isso evita entrar em provedores como o Dropbox ao analisar a pasta de usuário. A regra também vale para cópias dessa estrutura em outros volumes. A pasta `Library/Mobile Documents` continua incluída.
+
+Quando houver exclusões, o aplicativo mostra **Total parcial**. Clique em **Pastas de nuvem ignoradas** para consultar os caminhos. A contagem e o tamanho excluem essas pastas e todo o conteúdo delas, inclusive arquivos disponíveis localmente. As exclusões aparecem separadas das falhas de leitura.
+
+Para incluir essas pastas, marque **Incluir armazenamento em nuvem** na barra de ferramentas e inicie uma nova análise. A opção vale para as próximas análises da janela. Também é possível selecionar diretamente `CloudStorage` ou uma subpasta, como `Dropbox`, mesmo com a opção desmarcada. Nesses casos, a análise pode voltar a aguardar a resposta do provedor.
+
 ### Exemplo de resultado
 
 Valores ilustrativos para uma pasta de 10 GB com 30.121 arquivos.
@@ -87,6 +95,7 @@ Quando a contagem parar, aguarde 15 segundos, clique em **Cancelar** e mantenha 
 
 Abra `scan.log`. Ao atingir cerca de 2 MiB, o arquivo passa a ser `scan.previous.log`, substituindo a cópia anterior. **Os arquivos contêm caminhos completos em texto simples.** Oculte nomes pessoais antes de compartilhar.
 
+- `SKIPPED reason=cloudStorage` registra o caminho de cada pasta de nuvem ignorada.
 - `STALLED` indica que a mesma etapa está ativa há pelo menos 10 segundos. Em `nextObject`, `lastKnown` é o último item retornado ou a raiz inicial. O próximo item ainda é desconhecido.
 - `CANCEL_REQUESTED` marca o pedido de cancelamento. `cancelPending` mostra há quanto tempo a tarefa ainda não retornou. Procure `WORKER_EXIT` com o mesmo UUID para confirmar o fim.
 - `mainReplyAge` mede os segundos desde a última resposta da fila principal. Cerca de 5 segundos é habitual. `peakRSSMiB` é o pico de memória residente do processo desde a abertura do app.

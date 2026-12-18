@@ -7,6 +7,8 @@ struct ContentView: View {
     @State private var progress = ScanProgress()
     @State private var result: ScanResult?
     @State private var failure: String?
+    @State private var includeCloudStorage = false
+    @State private var showingSkipped = false
     @State private var showingFailures = false
 
     var body: some View {
@@ -47,6 +49,10 @@ struct ContentView: View {
         }
         .frame(minWidth: 660, minHeight: 420)
         .toolbar {
+            Toggle("Incluir armazenamento em nuvem", isOn: $includeCloudStorage)
+                .toggleStyle(.checkbox)
+                .disabled(request != nil)
+                .help("Inclui Library/CloudStorage na próxima análise. Provedores de nuvem podem demorar a responder.")
             if let location, request == nil {
                 Button("Analisar novamente", systemImage: "arrow.clockwise") { start(location) }
                     .keyboardShortcut("r")
@@ -60,9 +66,12 @@ struct ContentView: View {
                 if request == token { progress = value }
             }
             let diagnostics = ScanDiagnostics.start(location, id: token)
+            let includeCloud = includeCloudStorage
             let worker = Task.detached(priority: .userInitiated) {
                 do {
-                    let result = try DiskScanner.scan(location, diagnostics: diagnostics) { value in
+                    let result = try DiskScanner.scan(
+                        location, includeCloudStorage: includeCloud, diagnostics: diagnostics
+                    ) { value in
                         Task { @MainActor in update(value) }
                     }
                     diagnostics?.finish("completed")
@@ -118,7 +127,7 @@ struct ContentView: View {
             Spacer()
             VStack(alignment: .trailing) {
                 Text(formatBytes(progress.bytes)).font(.title2.bold()).monospacedDigit()
-                Text(request == nil && result != nil ? "Espaço ocupado" : "Total parcial")
+                Text(request == nil && result?.skippedCloudFolders.isEmpty == true ? "Espaço ocupado" : "Total parcial")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -147,9 +156,36 @@ struct ContentView: View {
             }
         }
         .font(.callout).padding(8)
+        if !scan.skippedCloudFolders.isEmpty {
+            Button {
+                showingSkipped = true
+            } label: {
+                Label("Pastas de nuvem ignoradas: \(scan.skippedCloudFolders.count)", systemImage: "cloud")
+            }
+            .buttonStyle(.link)
+            .padding(.bottom, 8)
+            .popover(isPresented: $showingSkipped) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Pastas excluídas do total").font(.headline)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(scan.skippedCloudFolders, id: \.self) { url in
+                                Text(verbatim: url.path).font(.body.monospaced()).textSelection(.enabled)
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 140)
+                    Text("Para contar os arquivos locais dessas pastas, marque “Incluir armazenamento em nuvem” e analise novamente.")
+                }
+                .padding()
+                .frame(width: 420)
+            }
+        }
         if let children = scan.root.children, !children.isEmpty {
             ExplorerList(items: children, total: scan.root.bytes, rootURL: rootURL)
                 .id(scan.root.id)
+        } else if !scan.skippedCloudFolders.isEmpty {
+            ContentUnavailableView("Nenhum item incluído na análise", systemImage: "cloud")
         } else {
             ContentUnavailableView(scan.failures.isEmpty ? "Pasta vazia" : "Nenhum item legível",
                                    systemImage: "folder")
