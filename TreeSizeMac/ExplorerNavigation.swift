@@ -5,11 +5,54 @@ struct ExplorerNavigation {
         let item: DiskItem
         let depth: Int
         var expanded = false
+        var inheritsDeletion = false
         var id: DiskItem.ID { item.id }
         var expandable: Bool { item.children?.isEmpty == false }
     }
 
     enum SortColumn { case bytes, files }
+
+    // Keep only explicit marks and their ancestry, even when a branch is collapsed.
+    private struct Mark {
+        let bytes: Int64
+        let ancestors: [DiskItem.ID]
+    }
+
+    private var marks: [DiskItem.ID: Mark] = [:]
+    var hasMarks: Bool { !marks.isEmpty }
+    var simulatedBytes: Int64 {
+        marks.values.reduce(0) { total, mark in
+            mark.ancestors.contains { marks[$0] != nil } ? total : total + mark.bytes
+        }
+    }
+
+    func isMarked(_ row: Row) -> Bool {
+        row.inheritsDeletion || marks[row.id] != nil
+    }
+
+    mutating func toggleDeletion(_ id: DiskItem.ID) {
+        guard let index = rows.firstIndex(where: { $0.id == id }), !rows[index].inheritsDeletion else { return }
+        if marks.removeValue(forKey: id) == nil {
+            guard let path = path(to: index) else { return }
+            marks[id] = Mark(bytes: rows[index].item.bytes, ancestors: path.dropFirst().map(\.id))
+        }
+        if rows[index].expanded { updateInheritedMarks() }
+    }
+
+    mutating func clearMarks() {
+        marks.removeAll()
+        updateInheritedMarks()
+    }
+
+    private mutating func updateInheritedMarks() {
+        var markedDepth: Int?
+        for index in rows.indices {
+            let depth = rows[index].depth
+            if let ancestor = markedDepth, depth <= ancestor { markedDepth = nil }
+            rows[index].inheritsDeletion = markedDepth != nil
+            if markedDepth == nil && marks[rows[index].id] != nil { markedDepth = depth }
+        }
+    }
 
     private let roots: [DiskItem]
     private(set) var column: SortColumn = .bytes
@@ -56,11 +99,19 @@ struct ExplorerNavigation {
         }
         appendRows(roots, depth: 0)
         rows = visible
+        if hasMarks { updateInheritedMarks() }
     }
 
     // Resolve paths only on demand so large scans don't store a URL per item.
     func url(for id: DiskItem.ID, under root: URL) -> URL? {
-        guard var index = rows.firstIndex(where: { $0.id == id }) else { return nil }
+        guard let index = rows.firstIndex(where: { $0.id == id }) else { return nil }
+        return path(to: index)?.reversed().reduce(root) { url, item in
+            url.appendingPathComponent(item.name, isDirectory: item.children != nil)
+        }
+    }
+
+    private func path(to start: Int) -> [DiskItem]? {
+        var index = start
         var path = [rows[index].item]
         while rows[index].depth > 0 {
             let depth = rows[index].depth
@@ -68,9 +119,7 @@ struct ExplorerNavigation {
             path.append(rows[parent].item)
             index = parent
         }
-        return path.reversed().reduce(root) { url, item in
-            url.appendingPathComponent(item.name, isDirectory: item.children != nil)
-        }
+        return path
     }
 
     mutating func toggle(_ id: DiskItem.ID) {
@@ -81,7 +130,10 @@ struct ExplorerNavigation {
             let end = rows[(index + 1)...].firstIndex { $0.depth <= depth } ?? rows.endIndex
             rows.removeSubrange((index + 1)..<end)
         } else if let children = rows[index].item.children {
-            rows.insert(contentsOf: ordered(children).map { Row(item: $0, depth: depth + 1) }, at: index + 1)
+            let inherited = isMarked(rows[index])
+            rows.insert(contentsOf: ordered(children).map {
+                Row(item: $0, depth: depth + 1, inheritsDeletion: inherited)
+            }, at: index + 1)
         }
         rows[index].expanded.toggle()
     }

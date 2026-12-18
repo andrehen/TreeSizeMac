@@ -321,6 +321,19 @@ private struct ExplorerList: View {
     }
 
     var body: some View {
+        if navigation.hasMarks {
+            HStack {
+                Image(systemName: "minus.circle").foregroundStyle(.red)
+                Text(.simulationEstimate)
+                Text(navigation.simulatedBytes, format: .byteCount(style: .file, spellsOutZero: false))
+                    .bold().monospacedDigit()
+                Spacer()
+                Button(.simulationClear) { navigation.clearMarks() }
+            }
+            .padding(.horizontal, 24).padding(.vertical, 8)
+            .background(.red.opacity(0.06))
+            .help(.simulationHint)
+        }
         HStack {
             Text(.explorerName)
             Spacer()
@@ -355,7 +368,7 @@ private struct ExplorerList: View {
                         }
                     }
                     .padding(.leading, CGFloat(min(row.depth, 10)) * 16)
-                    DiskRow(item: row.item, total: total)
+                    DiskRow(item: row.item, total: total, marked: navigation.isMarked(row))
                 }
                 .contentShape(Rectangle())
                 .tag(row.id)
@@ -363,6 +376,16 @@ private struct ExplorerList: View {
                     Button(.explorerShowInFinder, systemImage: "folder") {
                         guard let url = navigation.url(for: row.id, under: rootURL) else { return }
                         NSWorkspace.shared.activateFileViewerSelecting([url])
+                    }
+                    Divider()
+                    if row.inheritsDeletion {
+                        Button(.simulationInherited) {}.disabled(true)
+                    } else {
+                        let marked = navigation.isMarked(row)
+                        Button(marked ? .simulationUnmark : .simulationMark,
+                               systemImage: marked ? "arrow.uturn.backward" : "minus.circle") {
+                            navigation.toggleDeletion(row.id)
+                        }
                     }
                 }
             }
@@ -387,14 +410,15 @@ private struct DiskRow: View {
     @Environment(\.locale) private var locale
     let item: DiskItem
     let total: Int64
+    let marked: Bool
 
     var body: some View {
         let fraction = total > 0 ? Double(item.bytes) / Double(total) : 0
         HStack {
             Image(systemName: item.children == nil ? "doc" : "folder.fill")
-                .foregroundStyle(item.children == nil ? Color.secondary : .blue)
+                .foregroundStyle(marked ? Color.red : (item.children == nil ? Color.secondary : .blue))
                 .frame(width: 18)
-            Text(verbatim: item.name).lineLimit(1).truncationMode(.middle).help(item.name)
+            Text(verbatim: item.name).strikethrough(marked).lineLimit(1).truncationMode(.middle).help(item.name)
             Spacer()
             Text(item.children == nil ? "—" : item.fileCount.formatted(.number.locale(locale)))
                 .frame(width: 88, alignment: .trailing)

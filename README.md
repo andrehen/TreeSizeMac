@@ -17,6 +17,14 @@ Na barra de menus, abra **Idioma** (ou **Language**) e escolha **Português (Bra
 3. Clique em **Arquivos** para identificar pastas com muitos arquivos pequenos, como `node_modules`. Clique em **Ocupado** para voltar à ordenação por tamanho. Um segundo clique na mesma coluna inverte a ordem.
 4. Clique com o botão direito em um item e escolha **Mostrar no Finder** para localizá-lo.
 
+### Simular a exclusão de arquivos e pastas
+
+Clique com o botão direito em um item e escolha **Marcar como excluído**. O ícone fica vermelho e o nome aparece riscado. A faixa de simulação soma os tamanhos dos itens marcados. O total original da análise permanece visível.
+
+Marcar uma pasta inclui todo o conteúdo dela. Um arquivo marcado dentro dessa pasta entra na soma uma única vez e mantém sua marcação individual quando você desmarca a pasta. Use **Desmarcar como excluído** no menu do item ou **Limpar marcações** para zerar a simulação.
+
+As marcações duram até a próxima análise. Elas não alteram arquivos nem as regras de exclusão. A estimativa usa os tamanhos contabilizados pelo scanner. O espaço realmente recuperável pode variar, especialmente para arquivos com vários links físicos.
+
 ### Exclusões e cancelamento
 
 Abra **Exclusões…** na barra de ferramentas. A regra padrão ignora `Library/CloudStorage` em qualquer volume e mantém `Library/Mobile Documents` na análise. Desative a regra para incluir provedores como Dropbox ou para excluir apenas um deles pelo caminho completo.

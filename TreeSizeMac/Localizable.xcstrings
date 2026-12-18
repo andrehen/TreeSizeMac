@@ -820,6 +820,108 @@
       },
       "extractionState": "manual"
     },
+    "simulation.clear": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Marks"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar marcações"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "simulation.estimate": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulation · Estimated savings"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulação · Espaço a liberar"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "simulation.hint": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate based on scanned sizes. No files will be deleted."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimativa baseada nos tamanhos da análise. Nenhum arquivo será apagado."
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "simulation.inherited": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Included in Parent Folder Mark"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluído na marcação da pasta superior"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "simulation.mark": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as Deleted"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como excluído"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "simulation.unmark": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmark as Deleted"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desmarcar como excluído"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "summary.counts": {
       "localizations": {
         "en-US": {
