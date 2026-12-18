@@ -11,6 +11,8 @@ enum AppLanguage: String, CaseIterable {
     case portuguese = "pt-BR"
     case english = "en-US"
 
+    static let preferenceKey = "appLanguage"
+
     var locale: Locale { Locale(identifier: rawValue) }
     var name: String { self == .portuguese ? "Português (Brasil)" : "English (US)" }
 }
@@ -22,9 +24,18 @@ extension Locale {
     }
 }
 
+// Presented windows can get the system locale instead of the parent window's locale.
+struct PresentationLanguage: ViewModifier {
+    @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.portuguese
+
+    func body(content: Content) -> some View {
+        content.environment(\.locale, language.locale)
+    }
+}
+
 @main
 struct TreeSizeMacApp: App {
-    @AppStorage("appLanguage") private var language = AppLanguage.portuguese
+    @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.portuguese
 
     var body: some Scene {
         Window("TreeSizeMac", id: "main") {

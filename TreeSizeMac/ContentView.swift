@@ -98,6 +98,7 @@ struct ContentView: View {
             let current = cancelledFolder ?? scanLocation.current
             ExclusionsView(skipCloudStorage: $skipCloudStorage, paths: $paths,
                            suggested: result == nil && current?.path != location?.path ? current : nil)
+                .modifier(PresentationLanguage())
         }
         .toolbar {
             Button("Exclusões…") { showingExclusions = true }
@@ -211,6 +212,7 @@ struct ContentView: View {
                 .buttonStyle(.link)
                 .sheet(isPresented: $showingFailures) {
                     ReadFailuresView(failures: scan.failures)
+                        .modifier(PresentationLanguage())
                 }
             }
             if !scan.failures.isEmpty || progress.estimates > 0 {
@@ -241,6 +243,7 @@ struct ContentView: View {
                 }
                 .padding()
                 .frame(width: 420)
+                .modifier(PresentationLanguage())
             }
         }
         if let children = scan.root.children, !children.isEmpty {
