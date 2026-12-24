@@ -99,7 +99,37 @@ Para recompilar, execute `./build.sh` novamente na raiz do projeto. Se tiver cop
 
 ## Desenvolvimento
 
-O [scanner](TreeSizeMac/DiskScanner.swift) acumula o tamanho e a quantidade de arquivos durante a mesma passagem pela árvore. A [navegação](TreeSizeMac/ExplorerNavigation.swift) mantém a seleção e as pastas expandidas ao reordenar os resultados. A [interface](TreeSizeMac/ContentView.swift) usa esses dados sem repetir a leitura do disco.
+### Como o scanner funciona
+
+O [scanner](TreeSizeMac/DiskScanner.swift) usa **Swift e Foundation** para consultar os metadados que o macOS fornece sobre cada item. Ele calcula os totais em uma única passagem pela árvore, sem ler o conteúdo dos arquivos. Toda a varredura usa APIs nativas, sem bibliotecas de terceiros.
+
+#### Leitura das pastas
+
+1. O scanner solicita acesso à pasta escolhida com `startAccessingSecurityScopedResource()`. Se obtiver esse acesso, libera-o ao sair da função, inclusive em caso de erro ou cancelamento.
+2. O `FileManager` cria um enumerador que percorre as pastas em profundidade. O parâmetro `includingPropertiesForKeys` indica quais metadados a Foundation pode buscar em lote. A varredura inclui itens ocultos e o conteúdo de pacotes, como bibliotecas de fotos.
+3. Para cada URL, o scanner consulta `resourceValues(forKeys:)` para identificar o tipo de item, os tamanhos disponíveis e a quantidade de links físicos. Ao encontrar uma pasta excluída, chama `skipDescendants()` para pular todo o seu conteúdo.
+
+#### Cálculo do espaço ocupado
+
+O scanner usa o primeiro valor disponível nesta ordem.
+
+| Prioridade | Propriedade de `URLResourceValues` | Valor usado |
+| --- | --- | --- |
+| 1 | `totalFileAllocatedSize` | Espaço total alocado para o arquivo, incluindo metadados associados |
+| 2 | `fileAllocatedSize` | Espaço alocado para os dados do arquivo |
+| 3 | `fileSize` | Tamanho lógico em bytes, registrado como estimativa |
+
+Se nenhum tamanho estiver disponível, o scanner registra uma falha de leitura e deixa o item fora dos totais.
+
+Quando `linkCount` é maior que 1, o scanner consulta o `fileResourceIdentifier` e guarda os identificadores em um `Set`. O primeiro caminho encontrado recebe o tamanho do arquivo. Os demais caminhos com o mesmo identificador continuam na contagem de arquivos, mas somam zero bytes. Se o identificador estiver indisponível, o scanner soma o tamanho e registra uma estimativa.
+
+#### Montagem da árvore e progresso
+
+Uma pilha mantém as pastas abertas durante a varredura. Ao sair de uma pasta, o scanner ordena os filhos por tamanho decrescente, desempata pelo nome e soma os bytes e a quantidade de arquivos à pasta pai. A árvore de objetos `DiskItem` fica em memória para que a [navegação](TreeSizeMac/ExplorerNavigation.swift) possa expandir pastas e reordenar os resultados sem repetir a varredura.
+
+A [interface SwiftUI](TreeSizeMac/ContentView.swift) inicia a leitura em uma `Task.detached`. Cada análise percorre as pastas sequencialmente e envia atualizações ao `MainActor` com intervalo mínimo de 150 ms. Um `OSAllocatedUnfairLock` do módulo `os` protege a última pasta conhecida, que a interface pode consultar mesmo quando os totais param de mudar.
+
+O cancelamento é cooperativo. O scanner verifica o pedido durante a enumeração e a ordenação. Se uma chamada síncrona ao sistema estiver em andamento, a tarefa precisa aguardar o retorno dessa chamada para encerrar.
 
 ### Diagnóstico de uma análise parada
 
