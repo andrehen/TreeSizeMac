@@ -1,84 +1,87 @@
 <p align="center">
-  <img src="TreeSizeMac/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="112" alt="Ícone do TreeSizeMac">
+  <img src="TreeSizeMac/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="112" alt="TreeSizeMac icon">
 </p>
 
 # TreeSizeMac
 
-Descubra quais pastas ocupam mais espaço no Mac e quais concentram mais arquivos. O TreeSizeMac analisa uma pasta ou unidade e organiza o resultado em uma árvore expansível, do maior para o menor.
+**English (US)** · [Português (Brasil)](README.pt-BR.md)
 
-O aplicativo é escrito em Swift e SwiftUI. A análise acontece localmente, com acesso somente para leitura. Você pode acompanhar o progresso e cancelar a varredura a qualquer momento.
+Find out which folders take up the most space on your Mac and which contain the most files. TreeSizeMac scans a folder or drive and displays the results in an expandable tree, with the largest items first.
+
+TreeSizeMac is built with Swift and SwiftUI. Scans run locally with read-only access. You can track progress and cancel a scan at any time.
 
 <p align="center">
-  <img src="docs/images/treesize-mac-analise-de-pasta.png" alt="TreeSizeMac mostrando o espaço ocupado e a quantidade de arquivos de cada item da pasta Pictures">
+  <img src="docs/images/treesize-mac-analise-de-pasta.png" alt="TreeSizeMac showing disk usage and file counts for each item in the Pictures folder">
 </p>
 
-## Como usar
+## How to use TreeSizeMac
 
-Na barra de menus, abra **Idioma** (ou **Language**) e escolha **Português (Brasil)** ou **English (US)**. O aplicativo começa em português e salva a escolha neste Mac. A troca vale para a janela atual, sem reiniciar a análise. Os menus padrão do macOS e as mensagens de erro fornecidas pelo sistema podem seguir o idioma do sistema.
+Use the **Language** menu (**Idioma** in Portuguese) to switch between **English (US)** and **Português (Brasil)**.
 
-1. Clique em **Escolher pasta ou unidade** ou pressione **⌘O**.
-2. Quando a análise terminar, expanda uma pasta para ver como o espaço se distribui entre os itens dentro dela.
-3. Clique em **Arquivos** para identificar pastas com muitos arquivos pequenos, como `node_modules`. Clique em **Ocupado** para voltar à ordenação por tamanho. Um segundo clique na mesma coluna inverte a ordem.
-4. Selecione um ou mais itens e pressione **⌘O** para mostrá-los no Finder. A mesma ação está disponível na barra de ferramentas e no menu de contexto. Com a lista de resultados aberta, use **⇧⌘O** para escolher outra pasta ou unidade.
+1. Click **Choose Folder or Drive** or press **⌘O**.
+2. Once the scan finishes, expand a folder to see how much space each item uses.
+3. Click **Files** to find folders with many small files, such as `node_modules`. Click **Used** to sort by size again. Click the same column a second time to reverse the order.
+4. Select one or more items and press **⌘O** to reveal them in Finder. You can also choose **Show in Finder** from the toolbar or context menu. While viewing results, press **⇧⌘O** to choose another folder or drive.
 
-### Simular a exclusão de arquivos e pastas
+### Simulate deleting files and folders
 
-Selecione um item ou use **⌘ + clique** para selecionar vários. Clique com o botão direito em um dos itens selecionados e escolha **Marcar como excluído**. Se alguns já estiverem marcados, a ação marca apenas os restantes. Os ícones ficam vermelhos e os nomes aparecem riscados. A faixa de simulação soma os tamanhos dos itens marcados. O total original da análise permanece visível.
+Select an item or **⌘-click** to select multiple items. Right-click a selected item and choose **Mark as Deleted**. If some items are already marked, the action marks only the remaining items. Marked items have red icons and crossed-out names. The simulation bar shows the combined size of the marked items alongside the original scan total.
 
-Marcar uma pasta inclui todo o conteúdo dela. Um arquivo marcado dentro dessa pasta entra na soma uma única vez e mantém sua marcação individual quando você desmarca a pasta. Use **Desmarcar como excluído** no menu do item ou **Limpar marcações** para zerar a simulação.
+Marking a folder includes everything inside it. If you also mark an individual file inside that folder, its size counts only once. The file stays marked when you unmark the folder. Choose **Unmark as Deleted** from the item's context menu or **Clear Marks** to reset the simulation.
 
-As marcações duram até a próxima análise. Elas não alteram arquivos nem as regras de exclusão. A estimativa usa os tamanhos contabilizados pelo scanner. O espaço realmente recuperável pode variar, especialmente para arquivos com vários links físicos.
+Marks last until the next scan. They leave files and exclusion rules unchanged. The estimate uses the sizes recorded during the scan. Actual space savings may vary, especially for files with multiple hard links.
 
-### Exclusões e cancelamento
+### Exclusions and cancellation
 
-Abra **Exclusões…** na barra de ferramentas. A regra padrão ignora `Library/CloudStorage` em qualquer volume e mantém `Library/Mobile Documents` na análise. Desative a regra para incluir provedores como Dropbox ou para excluir apenas um deles pelo caminho completo.
+Click **Exclusions…** in the toolbar. The default rule skips `Library/CloudStorage` on every volume and includes `Library/Mobile Documents`. Turn off the rule to include cloud providers such as Dropbox or to exclude just one provider by its full path.
 
-Use **Adicionar pastas…** para escolher uma ou mais pastas. O botão de menos remove uma exclusão. As preferências ficam salvas neste Mac e valem a partir da próxima análise. Pastas de mesmo nome em outros caminhos continuam incluídas. Selecionar diretamente uma pasta excluída permite analisá-la. Nenhum arquivo é apagado.
+Click **Add Folders…** to choose one or more folders. Use the minus button to remove an exclusion. TreeSizeMac saves your preferences on this Mac and applies them to future scans. Folders with the same name elsewhere remain included. You can still scan an excluded folder by selecting it directly. No files are deleted.
 
-Quando houver exclusões, o aplicativo mostra **Total parcial**. Clique em **Pastas ignoradas** para consultar os caminhos. A contagem e o tamanho excluem essas pastas e todo o conteúdo delas, inclusive arquivos disponíveis localmente. As exclusões aparecem separadas das falhas de leitura.
+When a scan skips folders, the app displays **Partial Total**. Click **Skipped folders** to see their paths. File counts and sizes exclude those folders and everything inside them, including locally available files. The app lists exclusions separately from read errors.
 
-Após 10 segundos sem atualização, a interface mostra a **Última pasta conhecida**, o tempo de espera e, em Debug, a última operação registrada. Esses detalhes desaparecem quando a análise volta a avançar. A pasta exibida é uma pista. O sistema pode estar aguardando o próximo item. Abra **Exclusões…** para adicionar a pasta sugerida sem precisar navegar até ela.
+After 10 seconds without an update, the app shows the **Last known folder**, the elapsed wait time, and, in Debug builds, the most recent operation. These details disappear when the scan resumes. The last known folder may simply be the last one that responded while the system waits for the next item. Open **Exclusions…** to add the suggested folder without navigating to it.
 
-**Cancelar** solicita a interrupção. Se o macOS estiver aguardando uma leitura síncrona, a tarefa pode continuar pendente até a chamada retornar. O aviso permanece enquanto houver tarefas pendentes, inclusive durante outra análise. Para encerrar todas as tarefas do aplicativo, saia com **⌘Q**.
+Click **Cancel** to request cancellation. If macOS is waiting for a synchronous read to finish, the task may remain active until the call returns. The warning stays visible while any tasks are pending, even during another scan. Press **⌘Q** to quit the app and end all tasks.
 
-### Exemplo de resultado
+### Sample results
 
-Valores ilustrativos para uma pasta de 10 GB com 30.121 arquivos.
+This example shows a 10 GB folder containing 30,121 files.
 
-| Nome | Arquivos | Fração do total | Ocupado ↓ |
+| Name | Files | Share of Total | Used ↓ |
 | --- | ---: | ---: | ---: |
-| ▾ Projetos | 30.120 | 70% | 7 GB |
-| ↳ node_modules | 30.000 | 50% | 5 GB |
+| ▾ Projects | 30,120 | 70% | 7 GB |
+| ↳ node_modules | 30,000 | 50% | 5 GB |
 | ↳ src | 120 | 20% | 2 GB |
 | backup.zip | — | 30% | 3 GB |
 
-A coluna **Arquivos** soma os arquivos da pasta e de todas as subpastas. A **Fração do total** usa a seleção inicial como referência em todos os níveis. No exemplo, os 5 GB de `node_modules` já fazem parte dos 7 GB de `Projetos`.
+**Files** includes files in the folder and all its subfolders. **Share of Total** uses the original selection as the denominator at every level. Here, the 7 GB used by `Projects` already includes the 5 GB used by `node_modules`.
 
-### Atalhos
+### Keyboard shortcuts
 
-| Tecla | Ação |
+| Shortcut | Action |
 | --- | --- |
-| ⌘O | Escolher outra pasta ou unidade |
-| ⌘R | Analisar novamente o caminho selecionado |
-| ↑ / ↓ | Selecionar o item anterior ou seguinte |
-| → | Expandir a pasta ou selecionar o primeiro filho |
-| ← | Recolher a pasta ou selecionar a pasta pai |
-| Esc | Cancelar a análise ou fechar a janela de falhas |
+| ⌘O | Show selected items in Finder or choose a folder or drive from the start screen |
+| ⇧⌘O | Choose another folder or drive while viewing results |
+| ⌘R | Scan the selected path again |
+| ↑ / ↓ | Select the previous or next item |
+| → | Expand a folder or select its first child |
+| ← | Collapse a folder or select its parent |
+| Esc | Cancel the scan or close the read errors window |
 
-## Como interpretar a leitura
+## Understanding the results
 
-- **Espaço ocupado** usa o tamanho alocado em disco informado pelo macOS. A varredura inclui arquivos ocultos e o conteúdo de pacotes. Links simbólicos não são seguidos.
-- **Hard links** aparecem na contagem de arquivos em cada caminho. Quando o macOS fornece o identificador do arquivo, o espaço é contabilizado uma única vez. As demais entradas exibem **Já contado**.
-- **Tamanhos estimados** indica ocorrências em que foi preciso usar o tamanho lógico do arquivo ou não foi possível confirmar se um hard link já havia sido contabilizado.
-- **Falhas de leitura** indica que o resultado pode estar incompleto. Clique no contador para ver os caminhos afetados e os motivos. Se uma pasta inteira estiver inacessível, seus arquivos podem ficar fora dos totais.
+- **Space Used** reflects the disk space macOS reports as allocated. Scans include hidden files and package contents. The scanner does not follow symbolic links.
+- **Hard links** count as files at each path. When macOS provides a file identifier, the scanner counts the space only once. Other entries display **Counted**.
+- **Estimated sizes** tracks cases where the scanner used the logical file size or could not verify whether a hard link had already been counted.
+- **Read errors** mean the results may be incomplete. Click the count to see the affected paths and reasons. If a folder is inaccessible, the totals may omit all its files.
 
-## Compilar e executar
+## Build and run
 
-O projeto tem como destino mínimo o **macOS 26.2**. A compilação foi testada com **Xcode 26.3**. Não há dependências externas.
+TreeSizeMac requires **macOS 26.2** or later. The build has been tested with **Xcode 26.3**. There are no external dependencies.
 
-### Pelo Terminal (Release)
+### From Terminal (Release)
 
-Com o Xcode completo instalado, abra-o uma vez para concluir a configuração. Depois, execute no Terminal em uma pasta onde queira clonar o projeto.
+Install the full version of Xcode and open it once to finish setup. In Terminal, go to the directory where you want to clone the project and run the following commands.
 
 ```sh
 git clone https://github.com/andrehen/TreeSizeMac.git
@@ -87,77 +90,77 @@ cd TreeSizeMac
 open build/Release/TreeSizeMac.app
 ```
 
-O [script](build.sh) usa a saída padrão do `xcodebuild`, compila em **Release** e verifica a assinatura local. O aplicativo fica em **`build/Release/TreeSizeMac.app`** dentro do repositório. Para usá-lo fora dessa pasta, copie o arquivo `.app` pelo Finder para **Aplicativos**.
+The [build script](build.sh) uses the default `xcodebuild` output, builds in **Release** mode, and verifies the local code signature. The app is in **`build/Release/TreeSizeMac.app`**. To use it outside the repository, copy the `.app` bundle to **Applications** in Finder.
 
-Para recompilar, execute `./build.sh` novamente na raiz do projeto. Se tiver copiado o aplicativo para **Aplicativos**, substitua a cópia pela nova versão. A pasta `build/` contém também o cache de compilação e é ignorada pelo Git.
+To rebuild, run `./build.sh` again from the repository root. If you copied the app to **Applications**, replace that copy with the new build. The `build/` directory also contains the build cache and is ignored by Git.
 
-### Pelo Xcode
+### From Xcode
 
-1. Na raiz do repositório, abra `TreeSizeMac.xcodeproj` no Xcode.
-2. Selecione o esquema **TreeSizeMac** e o destino **My Mac**.
-3. Pressione **⌘R** para compilar e executar.
+1. Open `TreeSizeMac.xcodeproj` at the repository root.
+2. Select the **TreeSizeMac** scheme and **My Mac** as the destination.
+3. Press **⌘R** to build and run.
 
-## Desenvolvimento
+## Development
 
-### Como o scanner funciona
+### How the scanner works
 
-O [scanner](TreeSizeMac/DiskScanner.swift) usa **Swift e Foundation** para consultar os metadados que o macOS fornece sobre cada item. Ele calcula os totais em uma única passagem pela árvore, sem ler o conteúdo dos arquivos. Toda a varredura usa APIs nativas, sem bibliotecas de terceiros.
+The [scanner](TreeSizeMac/DiskScanner.swift) uses **Swift and Foundation** to query file system metadata from macOS. It calculates totals in one pass through the directory tree without reading file contents. The scan relies entirely on native APIs.
 
-#### Leitura das pastas
+#### Directory traversal
 
-1. O scanner solicita acesso à pasta escolhida com `startAccessingSecurityScopedResource()`. Se obtiver esse acesso, libera-o ao sair da função, inclusive em caso de erro ou cancelamento.
-2. O `FileManager` cria um enumerador que percorre as pastas em profundidade. O parâmetro `includingPropertiesForKeys` indica quais metadados a Foundation pode buscar em lote. A varredura inclui itens ocultos e o conteúdo de pacotes, como bibliotecas de fotos.
-3. Para cada URL, o scanner consulta `resourceValues(forKeys:)` para identificar o tipo de item, os tamanhos disponíveis e a quantidade de links físicos. Ao encontrar uma pasta excluída, chama `skipDescendants()` para pular todo o seu conteúdo.
+1. The scanner calls `startAccessingSecurityScopedResource()` for the selected folder. If access is granted, it releases that access when the function exits, including after an error or cancellation.
+2. `FileManager` creates a directory enumerator that traverses the tree depth-first. The `includingPropertiesForKeys` parameter tells Foundation which metadata to prefetch in batches. The scan includes hidden items and the contents of packages such as photo libraries.
+3. For each URL, the scanner calls `resourceValues(forKeys:)` to check the item type, available sizes, and hard link count. When it encounters an excluded folder, it calls `skipDescendants()` to skip the entire subtree.
 
-#### Cálculo do espaço ocupado
+#### Disk usage calculation
 
-O scanner usa o primeiro valor disponível nesta ordem.
+The scanner uses the first available value in the following order.
 
-| Prioridade | Propriedade de `URLResourceValues` | Valor usado |
+| Priority | `URLResourceValues` property | Value |
 | --- | --- | --- |
-| 1 | `totalFileAllocatedSize` | Espaço total alocado para o arquivo, incluindo metadados associados |
-| 2 | `fileAllocatedSize` | Espaço alocado para os dados do arquivo |
-| 3 | `fileSize` | Tamanho lógico em bytes, registrado como estimativa |
+| 1 | `totalFileAllocatedSize` | Total space allocated to the file, including associated metadata |
+| 2 | `fileAllocatedSize` | Space allocated to the file's data |
+| 3 | `fileSize` | Logical size in bytes, recorded as an estimate |
 
-Se nenhum tamanho estiver disponível, o scanner registra uma falha de leitura e deixa o item fora dos totais.
+If none of these values is available, the scanner records a read error and omits the item from the totals.
 
-Quando `linkCount` é maior que 1, o scanner consulta o `fileResourceIdentifier` e guarda os identificadores em um `Set`. O primeiro caminho encontrado recebe o tamanho do arquivo. Os demais caminhos com o mesmo identificador continuam na contagem de arquivos, mas somam zero bytes. Se o identificador estiver indisponível, o scanner soma o tamanho e registra uma estimativa.
+When `linkCount` exceeds 1, the scanner requests the `fileResourceIdentifier` and stores identifiers in a `Set`. The first path encountered accounts for the file's size. Other paths with the same identifier add to the file count but contribute zero bytes. If the identifier is unavailable, the scanner includes the size and records an estimate.
 
-#### Montagem da árvore e progresso
+#### Building the tree and reporting progress
 
-Uma pilha mantém as pastas abertas durante a varredura. Ao sair de uma pasta, o scanner ordena os filhos por tamanho decrescente, desempata pelo nome e soma os bytes e a quantidade de arquivos à pasta pai. A árvore de objetos `DiskItem` fica em memória para que a [navegação](TreeSizeMac/ExplorerNavigation.swift) possa expandir pastas e reordenar os resultados sem repetir a varredura.
+A stack tracks open folders during traversal. When the scanner finishes a folder, it sorts the children by size in descending order, breaking ties by name. It then adds the folder's byte and file counts to its parent. The `DiskItem` tree stays in memory so the [navigation code](TreeSizeMac/ExplorerNavigation.swift) can expand folders and reorder results without scanning again.
 
-A [interface SwiftUI](TreeSizeMac/ContentView.swift) inicia a leitura em uma `Task.detached`. Cada análise percorre as pastas sequencialmente e envia atualizações ao `MainActor` com intervalo mínimo de 150 ms. Um `OSAllocatedUnfairLock` do módulo `os` protege a última pasta conhecida, que a interface pode consultar mesmo quando os totais param de mudar.
+The [SwiftUI interface](TreeSizeMac/ContentView.swift) starts the scan in a `Task.detached`. Each scan visits folders sequentially and sends progress updates to the `MainActor` at least 150 ms apart. An `OSAllocatedUnfairLock` from the `os` module protects the last known folder so the interface can query it even when the totals stop changing.
 
-O cancelamento é cooperativo. O scanner verifica o pedido durante a enumeração e a ordenação. Se uma chamada síncrona ao sistema estiver em andamento, a tarefa precisa aguardar o retorno dessa chamada para encerrar.
+Cancellation is cooperative. The scanner checks for cancellation during enumeration and sorting. If a synchronous system call is in progress, the task must wait for it to return before exiting.
 
-### Diagnóstico de uma análise parada
+### Troubleshooting a stalled scan
 
-Execute pelo Xcode em **Debug**. A versão Release gerada por `build.sh` não ativa o diagnóstico. Cada análise tem um UUID próprio. O monitor registra o estado a cada 5 segundos na categoria `Scan` do OSLog e em arquivo local. Se o console ocultar mensagens privadas, consulte o arquivo.
+Run the app from Xcode in **Debug** mode. The Release build produced by `build.sh` has diagnostics disabled. Each scan has a unique UUID. Every 5 seconds, the monitor logs its status to the `Scan` category in OSLog and to a local file. If Console hides private messages, check the file.
 
-Quando a contagem parar, aguarde 15 segundos, clique em **Cancelar** e mantenha o app aberto por mais 15 segundos. No Finder, pressione **⇧⌘G** e cole o caminho abaixo.
+If the counters stop changing, wait 15 seconds, click **Cancel**, and leave the app open for another 15 seconds. In Finder, press **⇧⌘G** and paste the following path.
 
 ```text
 ~/Library/Containers/com.home.andrehen.TreeSizeMac/Data/Library/Logs/TreeSizeMac/
 ```
 
-Abra `scan.log`. Ao atingir cerca de 2 MiB, o arquivo passa a ser `scan.previous.log`, substituindo a cópia anterior. **Os arquivos contêm caminhos completos em texto simples.** Oculte nomes pessoais antes de compartilhar.
+Open `scan.log`. When the file reaches about 2 MiB, it becomes `scan.previous.log`, replacing the previous copy. **The logs contain full paths in plain text.** Redact personal information before sharing them.
 
-- `SKIPPED reason=cloudStorage` identifica a regra padrão e `SKIPPED reason=custom` identifica uma exclusão por caminho.
-- `STALLED` indica que a mesma etapa está ativa há pelo menos 10 segundos. Em `nextObject`, `lastKnown` é o último item retornado ou a raiz inicial. O próximo item ainda é desconhecido.
-- `CANCEL_REQUESTED` marca o pedido de cancelamento. `cancelPending` mostra há quanto tempo a tarefa ainda não retornou. Procure `WORKER_EXIT` com o mesmo UUID para confirmar o fim.
-- `mainReplyAge` mede os segundos desde a última resposta da fila principal. Cerca de 5 segundos é habitual. `peakRSSMiB` é o pico de memória residente do processo desde a abertura do app.
-- Se a espera persistir, pause no Xcode e execute `thread backtrace all` no LLDB para identificar a chamada em curso.
+- `SKIPPED reason=cloudStorage` identifies the default rule. `SKIPPED reason=custom` identifies a path-based exclusion.
+- `STALLED` means the same operation has been active for at least 10 seconds. During `nextObject`, `lastKnown` is the last item returned or the scan root. The next item is still unknown.
+- `CANCEL_REQUESTED` marks the cancellation request. `cancelPending` shows how long the task has been waiting to exit since that request. Look for `WORKER_EXIT` with the same UUID to confirm the task has ended.
+- `mainReplyAge` measures seconds since the main queue last responded. About 5 seconds is typical. `peakRSSMiB` is the process's peak resident memory usage since launch.
+- If the scan remains stalled, pause execution in Xcode and run `thread backtrace all` in LLDB to identify the active call.
 
-### Localização
+### Localization
 
-Para adicionar um texto, crie uma chave semântica em [Localizable.xcstrings](TreeSizeMac/Localizable.xcstrings) e preencha os valores de `pt-BR` e `en-US`. Use o contexto seguido da finalidade, como em `scan.lastKnownFolder`. Para mudar apenas a redação, edite os valores e mantenha a chave.
+To add a string, create a semantic key in [Localizable.xcstrings](TreeSizeMac/Localizable.xcstrings) and provide values for `pt-BR` and `en-US`. Name the key after its context and purpose, as in `scan.lastKnownFolder`. When changing only the wording, edit the values and keep the key.
 
-O Xcode gera os símbolos de `LocalizedStringResource` durante a compilação. Use `Text(.scanLastKnownFolder)` para um texto simples e `Text(.summaryCounts(progress.folders, progress.files))` para os dois contadores, nessa ordem. Nos painéis do AppKit, use `locale.appString(.scanStart)` para respeitar o idioma escolhido no aplicativo.
+Xcode generates `LocalizedStringResource` symbols at build time. Use `Text(.scanLastKnownFolder)` for a simple label and `Text(.summaryCounts(progress.folders, progress.files))` for the folder and file counts, in that order. In AppKit panels, use `locale.appString(.scanStart)` to respect the language selected in the app.
 
-### Testes
+### Tests
 
-Execute os três programas de teste na raiz do repositório, com o Xcode instalado.
+With Xcode installed, run all three test programs from the repository root.
 
 ```sh
 test_dir=$(mktemp -d)
@@ -169,11 +172,11 @@ swiftc -D DEBUG TreeSizeMac/DiskScanner.swift TreeSizeMac/ScanDiagnostics.swift 
   -o "$test_dir/diagnostics" && "$test_dir/diagnostics"
 ```
 
-Os testes cobrem totais recursivos, links, falhas de leitura, cancelamento, detecção de espera após cancelamento, navegação, ordenação e resolução de caminhos para o Finder.
+The tests cover recursive totals, links, read errors, cancellation, stall detection after cancellation, navigation, sorting, and path resolution for Finder.
 
-## Melhorias futuras
+## Future improvements
 
-- **Leitura paralela controlada** — testar a varredura simultânea de diretórios independentes com diferentes limites de concorrência.
-- **APIs de baixo nível do macOS** — avaliar o uso de `getattrlistbulk` para obter metadados em lote e comparar o desempenho com o método atual.
-- **Consumo de memória** — medir e reduzir a memória usada para representar árvores com milhões de arquivos.
-- **Benchmark integrado** — exibir a média de arquivos processados por segundo ao lado do tempo total de leitura.
+- **Bounded parallel scans** — Test scanning independent directories simultaneously with different concurrency limits.
+- **Low-level macOS APIs** — Evaluate `getattrlistbulk` for batch metadata retrieval and compare its performance with the current approach.
+- **Memory usage** — Measure and reduce the memory needed to represent trees with millions of files.
+- **Built-in benchmark** — Display the average number of files processed per second alongside the total scan time.
