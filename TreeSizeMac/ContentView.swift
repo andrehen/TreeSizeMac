@@ -16,6 +16,7 @@ struct ContentView: View {
     @State private var pending: Set<UUID> = []
     @State private var cancelledFolder: URL?
     @State private var activeWorker: UUID?
+    @State private var scanStarted = ContinuousClock.now
     @State private var lastProgress = Date.now
     @State private var showingSkipped = false
     @State private var showingFailures = false
@@ -34,22 +35,29 @@ struct ContentView: View {
             if let token = request {
                 VStack(spacing: 16) {
                     ProgressView()
-                    Text(.scanInProgress).font(.headline)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
-                        let seconds = Int(context.date.timeIntervalSince(lastProgress))
-                        if seconds >= 10 {
-                            VStack(spacing: 6) {
-                                Text(.scanLastKnownFolder).foregroundStyle(.secondary)
-                                Text(verbatim: scanLocation.current?.path ?? location?.path ?? "")
-                                    .textSelection(.enabled).multilineTextAlignment(.center)
-                                Text(.scanSecondsWithoutUpdate(seconds)).foregroundStyle(.orange)
-                                if let operation = diagnostics?.operation {
-                                    Text(verbatim: operation).font(.caption.monospaced())
-                                }
-                                Text(.scanLastFolderHint)
-                                    .font(.caption)
+                        VStack(spacing: 16) {
+                            HStack(spacing: 8) {
+                                Text(.scanInProgress).font(.headline)
+                                Text(verbatim: elapsedTime(scanStarted.duration(to: .now)))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
                             }
-                            .padding(.horizontal)
+                            let seconds = Int(context.date.timeIntervalSince(lastProgress))
+                            if seconds >= 10 {
+                                VStack(spacing: 6) {
+                                    Text(.scanLastKnownFolder).foregroundStyle(.secondary)
+                                    Text(verbatim: scanLocation.current?.path ?? location?.path ?? "")
+                                        .textSelection(.enabled).multilineTextAlignment(.center)
+                                    Text(.scanSecondsWithoutUpdate(seconds)).foregroundStyle(.orange)
+                                    if let operation = diagnostics?.operation {
+                                        Text(verbatim: operation).font(.caption.monospaced())
+                                    }
+                                    Text(.scanLastFolderHint)
+                                        .font(.caption)
+                                }
+                                .padding(.horizontal)
+                            }
                         }
                     }
                     Button(.commonCancel) {
@@ -166,6 +174,12 @@ struct ContentView: View {
         if panel.runModal() == .OK, let url = panel.url { start(url) }
     }
 
+    private func elapsedTime(_ duration: Duration) -> String {
+        let seconds = duration.components.seconds
+        if seconds < 60 { return "\(seconds)s" }
+        return "\(seconds / 60)m \(seconds % 60)s"
+    }
+
     private func start(_ url: URL) {
         location = url
         progress = ScanProgress()
@@ -173,6 +187,7 @@ struct ContentView: View {
         failure = nil
         let token = UUID()
         scanLocation = ScanLocation()
+        scanStarted = .now
         lastProgress = .now
         cancelledFolder = nil
         diagnostics = nil

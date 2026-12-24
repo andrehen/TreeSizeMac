@@ -8,6 +8,10 @@ Descubra quais pastas ocupam mais espaço no Mac e quais concentram mais arquivo
 
 O aplicativo é escrito em Swift e SwiftUI. A análise acontece localmente, com acesso somente para leitura. Você pode acompanhar o progresso e cancelar a varredura a qualquer momento.
 
+<p align="center">
+  <img src="docs/images/treesize-mac-analise-de-pasta.png" alt="TreeSizeMac mostrando o espaço ocupado e a quantidade de arquivos de cada item da pasta Pictures">
+</p>
+
 ## Como usar
 
 Na barra de menus, abra **Idioma** (ou **Language**) e escolha **Português (Brasil)** ou **English (US)**. O aplicativo começa em português e salva a escolha neste Mac. A troca vale para a janela atual, sem reiniciar a análise. Os menus padrão do macOS e as mensagens de erro fornecidas pelo sistema podem seguir o idioma do sistema.
